@@ -1,0 +1,12 @@
+De: diretoria-logistica@lojasaurora.example
+Para: operacoes-cds@lojasaurora.example; fiscal@lojasaurora.example
+Data: 15/05/2026
+Assunto: Encerramento do Depósito Satélite CD-SP00 (Guarulhos) e Migração
+
+Prezados gestores de operações e equipe fiscal,
+
+Confirmamos que o antigo depósito satélite de Guarulhos (código CD-SP00) encerrará definitivamente suas atividades operacionais em 30 de junho de 2026.
+
+Todo o saldo remanescente de linha branca e eletrodomésticos pesados (LIN-ELETRO-220) será transferido integralmente para o CD-SP01 em Cajamar até 22 de junho de 2026, sem interrupção da janela de corte das 14h00.
+
+A partir de 1º de julho de 2026, todas as notas fiscais de transferência para as filiais da Grande São Paulo deverão utilizar exclusivamente o estabelecimento remetente CD-SP01 (inscrição estadual matriz Cajamar), sendo bloqueadas emissões vinculadas ao código CD-SP00.

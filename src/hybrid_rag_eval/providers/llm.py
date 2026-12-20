@@ -33,14 +33,15 @@ GROUNDED_SYSTEM_PROMPT = (
     f'exatamente: "{ABSTENTION_RESPONSE}"'
 )
 
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])")
+_SENTENCE_SPLIT_RE = re.compile(
+    r"(?<!\bArt)(?<!\bLtda)(?<!\bS\.A)(?<!\bInc)(?<!\bPar)(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])"
+)
 _GENERIC_BRAND_TOKENS = frozenset(
     {
-        "vertice",
-        "cloud",
-        "sistemas",
-        "ltda",
-        "northstar",
+        "aurora",
+        "lojas",
+        "loja",
+        "varejo",
         "empresa",
         "plataforma",
         "plano",
@@ -51,6 +52,8 @@ _GENERIC_BRAND_TOKENS = frozenset(
         "documento",
         "politica",
         "manual",
+        "regra",
+        "regras",
     }
 )
 

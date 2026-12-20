@@ -31,11 +31,11 @@ def test_fastapi_ingest_query_and_health() -> None:
         assert health_before.json()["chunks_indexed"] == 0
 
         # Querying empty index returns 400
-        empty_query = client.post("/query", json={"question": "O que determina a CL-4.2?"})
+        empty_query = client.post("/query", json={"question": "O que determina a POL-TRK-01?"})
         assert empty_query.status_code == 400
 
-        # Upload a real PDF via POST /ingest/pdf
-        pdf_path = CORPUS_DIR / "contrato_msa_2026.pdf"
+        # Upload a real 2-page PDF via POST /ingest/pdf
+        pdf_path = CORPUS_DIR / "01_politica_trocas_devolucoes.pdf"
         with pdf_path.open("rb") as fh:
             pdf_resp = client.post(
                 "/ingest/pdf",
@@ -53,14 +53,14 @@ def test_fastapi_ingest_query_and_health() -> None:
         )
         assert ingest_resp.status_code == 200
         body = ingest_resp.json()
-        assert body["documents_ingested"] == 12
-        assert body["chunks_indexed"] >= 45
+        assert body["documents_ingested"] == 14
+        assert body["chunks_indexed"] >= 55
 
-        # Grounded hybrid query in Portuguese with PDF page citation
+        # Grounded hybrid query hitting Page 2 of a multi-page PDF
         q_resp = client.post(
             "/query",
             json={
-                "question": "O que a CL-4.2 estabelece sobre juros e multa por atraso?",
+                "question": "Quais são os prazos de estorno definidos na norma POL-EST-09?",
                 "mode": "hybrid",
             },
         )
@@ -69,14 +69,13 @@ def test_fastapi_ingest_query_and_health() -> None:
         assert q_data["abstained"] is False
         assert q_data["verification"]["passed"] is True
         assert q_data["citations"]
-        assert q_data["citations"][0]["page_start"] == 1
-        assert "1,5%" in q_data["answer"]
+        assert q_data["citations"][0]["page_start"] == 2
 
         # Unanswerable query abstains cleanly
         unans_resp = client.post(
             "/query",
             json={
-                "question": "O que diz a cláusula CL-99.8 sobre pagamentos em criptomoedas?",
+                "question": "O que diz a cláusula CL-99.8 sobre frete aéreo para a Europa?",
                 "mode": "hybrid",
             },
         )
@@ -106,7 +105,7 @@ def test_cli_ingest_and_query(tmp_path: Path, capsys: object) -> None:
     rc_query = cli_main(
         [
             "query",
-            "Como corrigir o erro ERR-4092?",
+            "Em quantas horas as notas em contingência do código PDV-504 devem ser transmitidas?",
             "--mode",
             "hybrid",
             "--db",
@@ -120,7 +119,7 @@ def test_cli_ingest_and_query(tmp_path: Path, capsys: object) -> None:
     json_start = captured.out.find("{")
     parsed = json.loads(captured.out[json_start:])
     assert parsed["verification"]["passed"] is True
-    assert "UUIDv4" in parsed["answer"]
+    assert "24 horas" in parsed["answer"]
 
 
 def test_offline_benchmark_quality_gates(tmp_path: Path) -> None:

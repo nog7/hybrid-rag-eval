@@ -55,17 +55,18 @@ def run_unsupported_guard_audit() -> dict[str, Any]:
     """Deterministic adversarial suite verifying unsupported-claim & fabricated-citation blocks."""
     reference_chunk = RetrievedChunk(
         chunk=Chunk(
-            chunk_id="contrato_msa_2026::sec::002",
-            doc_id="contrato_msa_2026",
-            doc_title="Contrato Master de Prestação de Serviços em Nuvem (MSA-2026)",
-            section_path="MSA-2026 > CL-4.2 — Condições de Pagamento",
+            chunk_id="01_politica_trocas_devolucoes::sec::001",
+            doc_id="01_politica_trocas_devolucoes",
+            doc_title="Política de Trocas, Devoluções e Estornos Omnichannel",
+            section_path="Trocas > POL-TRK-01 — Direito de Arrependimento",
             text=(
-                "Nos termos da cláusula CL-4.2, todas as faturas incontroversas têm vencimento "
-                "em 30 dias corridos a partir da emissão (Net 30). Saldos em atraso sofrem "
-                "incidência de multa moratória de 2% acrescida de juros de 1,5% ao mês."
+                "Nos termos da diretriz POL-TRK-01, pedidos realizados pelo site ou aplicativo "
+                "da Lojas Aurora podem ser devolvidos por arrependimento em até 7 dias corridos "
+                "contados da data de recebimento. Para itens de até 30 kg, o SAC gera código de "
+                "postagem válido por 10 dias corridos."
             ),
             strategy="section_aware",
-            order_index=2,
+            order_index=1,
             page_start=1,
             page_end=1,
         ),
@@ -75,38 +76,41 @@ def run_unsupported_guard_audit() -> dict[str, Any]:
     adversarial_cases = [
         (
             "citacao_ausente",
-            "Todas as faturas incontroversas têm vencimento em 30 dias corridos.",
+            "Pedidos online podem ser devolvidos por arrependimento em até 7 dias corridos.",
         ),
         (
             "chunk_id_fabricado",
             (
-                "Todas as faturas incontroversas têm vencimento em 30 dias corridos "
-                "[contrato_msa_2026::sec::999]."
+                "Pedidos online podem ser devolvidos por arrependimento em até 7 dias corridos "
+                "[01_politica_trocas_devolucoes::sec::999]."
             ),
-        ),
-        (
-            "percentual_alucinado",
-            "Saldos em atraso sofrem juros de 5,0% ao mês [contrato_msa_2026::sec::002].",
         ),
         (
             "prazo_alucinado",
             (
-                "Todas as faturas incontroversas têm vencimento em 60 dias corridos "
-                "[contrato_msa_2026::sec::002]."
+                "Pedidos online podem ser devolvidos por arrependimento em até 45 dias corridos "
+                "[01_politica_trocas_devolucoes::sec::001]."
             ),
         ),
         (
-            "clausula_alucinada",
+            "peso_alucinado",
             (
-                "Nos termos da cláusula CL-8.9, faturas vencem em 30 dias corridos "
-                "[contrato_msa_2026::sec::002]."
+                "Para itens de até 80 kg, o SAC gera código de postagem nos Correios "
+                "[01_politica_trocas_devolucoes::sec::001]."
+            ),
+        ),
+        (
+            "codigo_alucinado",
+            (
+                "Nos termos da diretriz POL-TRK-99, o prazo de arrependimento é de 7 dias "
+                "[01_politica_trocas_devolucoes::sec::001]."
             ),
         ),
         (
             "afirmacao_sem_lastro_com_citacao_real",
             (
-                "A Vértice Cloud opera cinco centros de distribuição na Alemanha "
-                "[contrato_msa_2026::sec::002]."
+                "A Lojas Aurora opera 120 lojas físicas em Portugal e na Espanha "
+                "[01_politica_trocas_devolucoes::sec::001]."
             ),
         ),
     ]

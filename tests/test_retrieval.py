@@ -31,32 +31,34 @@ def test_bm25_exact_code_and_vector_semantic_complementary_strengths() -> None:
         vectors = embedder.embed_documents([c.text for c in chunks])
         store.upsert_document(doc, chunks, vectors)
 
-    # Exact error code query: BM25 & Hybrid must rank ERR-4092 #1
-    bm25_hits = retriever.retrieve("Como corrigir o erro ERR-4092?", mode="bm25", top_k=3)
+    # Exact error code query: BM25 & Hybrid must rank PDV-504 #1
+    bm25_hits = retriever.retrieve(
+        "O que fazer quando aparece o código PDV-504?", mode="bm25", top_k=3
+    )
     assert bm25_hits
-    assert "ERR-4092" in bm25_hits[0].chunk.text
+    assert "PDV-504" in bm25_hits[0].chunk.text
 
-    # Paraphrased semantic query in PT-BR without exact code: Vector ranks POL-REF-07 in top 3
+    # Paraphrased semantic query in PT-BR without exact code: Vector ranks Clique e Retire in top 3
     vec_hits = retriever.retrieve(
         (
-            "Um comprador insatisfeito consegue receber o dinheiro de volta "
-            "ao desistir de uma assinatura anual?"
+            "Em quantas horas um pedido Clique e Retire fica pronto na filial "
+            "e por quantos dias fica guardado?"
         ),
         mode="vector",
         top_k=3,
     )
-    assert any("POL-REF-07" in hit.chunk.text for hit in vec_hits)
+    assert any("4 horas úteis" in hit.chunk.text for hit in vec_hits)
 
     hybrid_hits = retriever.retrieve(
-        "No controle SEC-KEY-02, de quanto em quanto tempo giram as chaves CMEK?",
+        "No controle PER-02, a partir de qual valor o cancelamento exige senha do gerente?",
         mode="hybrid",
         top_k=3,
     )
     assert hybrid_hits
-    assert "SEC-KEY-02" in hybrid_hits[0].chunk.text
+    assert "PER-02" in hybrid_hits[0].chunk.text
     assert hybrid_hits[0].bm25_rank is not None
     assert hybrid_hits[0].vector_rank is not None
-    assert hybrid_hits[0].chunk.page_start is not None
+    assert hybrid_hits[0].chunk.page_start == 2
 
     store.close()
 

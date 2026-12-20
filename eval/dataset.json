@@ -3,279 +3,279 @@
     "id": "Q01",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que determina a CL-4.2?",
-    "expected_doc_id": "contrato_msa_2026",
-    "required_phrases": ["CL-4.2", "1,5%"]
+    "question": "O que determina a diretriz POL-TRK-01?",
+    "expected_doc_id": "01_politica_trocas_devolucoes",
+    "required_phrases": ["POL-TRK-01", "7 dias corridos"]
   },
   {
     "id": "Q02",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que exige a CL-7.3?",
-    "expected_doc_id": "contrato_msa_2026",
-    "required_phrases": ["CL-7.3", "60 dias corridos"]
+    "question": "Quais são os prazos da norma POL-EST-09?",
+    "expected_doc_id": "01_politica_trocas_devolucoes",
+    "required_phrases": ["POL-EST-09", "2 dias úteis"]
   },
   {
     "id": "Q03",
     "category": "exact_code",
     "answerable": true,
-    "question": "Resuma a CL-9.4.",
-    "expected_doc_id": "contrato_msa_2026",
-    "required_phrases": ["CL-9.4", "2x o valor anual"]
+    "question": "O que define a regra POL-FRT-04?",
+    "expected_doc_id": "02_manual_logistica_cds_frete",
+    "required_phrases": ["POL-FRT-04", "299,00"]
   },
   {
     "id": "Q04",
     "category": "exact_code",
     "answerable": true,
-    "question": "Quais regras estão na POL-REF-07?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["POL-REF-07", "14 dias corridos"]
+    "question": "O que exige a cláusula CL-3.2?",
+    "expected_doc_id": "03_contrato_transportadoras_2026",
+    "required_phrases": ["CL-3.2", "96,5%"]
   },
   {
     "id": "Q05",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que define a POL-CRD-14?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["POL-CRD-14", "25%"]
+    "question": "Como funciona a indenização na cláusula CL-5.4?",
+    "expected_doc_id": "03_contrato_transportadoras_2026",
+    "required_phrases": ["CL-5.4", "15%"]
   },
   {
     "id": "Q06",
     "category": "exact_code",
     "answerable": true,
-    "question": "Explique o SLA-T1.",
-    "expected_doc_id": "runbook_sla_incidentes",
-    "required_phrases": ["SLA-T1", "99,95%"]
+    "question": "O que fazer quando aparece o código PDV-504?",
+    "expected_doc_id": "04_manual_operacao_lojas_pdv",
+    "required_phrases": ["PDV-504", "24 horas"]
   },
   {
     "id": "Q07",
     "category": "exact_code",
     "answerable": true,
-    "question": "Qual é o protocolo SEV-1?",
-    "expected_doc_id": "runbook_sla_incidentes",
-    "required_phrases": ["SEV-1", "15 minutos"]
+    "question": "Como tratar o erro NFE-902 na loja?",
+    "expected_doc_id": "04_manual_operacao_lojas_pdv",
+    "required_phrases": ["NFE-902", "45 minutos"]
   },
   {
     "id": "Q08",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que estabelece o DPA-5.1?",
-    "expected_doc_id": "adendo_lgpd_seguranca",
-    "required_phrases": ["DPA-5.1", "48 horas"]
+    "question": "O que estabelece a POL-CRD-08?",
+    "expected_doc_id": "05_politica_credito_crediario_pix",
+    "required_phrases": ["POL-CRD-08", "2,9%"]
   },
   {
     "id": "Q09",
     "category": "exact_code",
     "answerable": true,
-    "question": "Como corrigir o erro ERR-4092?",
-    "expected_doc_id": "manual_operacoes_api",
-    "required_phrases": ["ERR-4092", "UUIDv4"]
+    "question": "O que exige o controle PER-01?",
+    "expected_doc_id": "07_manual_prevencao_perdas_auditoria",
+    "required_phrases": ["PER-01", "conferência cega"]
   },
   {
     "id": "Q10",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que dispara o ERR-5108?",
-    "expected_doc_id": "manual_operacoes_api",
-    "required_phrases": ["ERR-5108", "1.800 milissegundos"]
+    "question": "Quais taxas estão definidas em MKT-01?",
+    "expected_doc_id": "08_politica_fornecedores_marketplace",
+    "required_phrases": ["MKT-01", "14%"]
   },
   {
     "id": "Q11",
     "category": "exact_code",
     "answerable": true,
-    "question": "O que exige o achado AUD-2026-02?",
-    "expected_doc_id": "relatorio_auditoria_iso27001",
-    "required_phrases": ["AUD-2026-02", "60 dias corridos"]
+    "question": "O que dispara o código WMS-318?",
+    "expected_doc_id": "10_manual_ti_erp_wms_integracoes",
+    "required_phrases": ["WMS-318", "picking"]
   },
   {
     "id": "Q12",
     "category": "exact_code",
     "answerable": true,
-    "question": "Qual o prazo definido em AUD-2026-03?",
-    "expected_doc_id": "relatorio_auditoria_iso27001",
-    "required_phrases": ["AUD-2026-03", "72 horas"]
+    "question": "Como o sistema trata o erro ERP-701?",
+    "expected_doc_id": "10_manual_ti_erp_wms_integracoes",
+    "required_phrases": ["ERP-701", "30 minutos"]
   },
   {
     "id": "Q13",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Um cliente insatisfeito consegue receber o dinheiro de volta ao desistir de uma assinatura anual?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["14 dias corridos", "500 chamadas"]
+    "question": "Se eu comprar pelo site e quiser buscar pessoalmente na unidade, quanto tempo demora para liberar?",
+    "expected_doc_id": "02_manual_logistica_cds_frete",
+    "required_phrases": ["4 horas úteis", "7 dias corridos"]
   },
   {
     "id": "Q14",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Qual o teto diário para alimentação e hotel quando um colaborador viaja a trabalho?",
-    "expected_doc_id": "guia_beneficios_rh_2026",
-    "required_phrases": ["140,00", "480,00"]
+    "question": "Em prédio sem elevador, até qual pavimento os entregadores sobem carregando geladeira sem custo adicional?",
+    "expected_doc_id": "02_manual_logistica_cds_frete",
+    "required_phrases": ["3º andar", "4º andar"]
   },
   {
     "id": "Q15",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Se cortarmos a quantidade de assentos no meio do contrato, recebemos estorno em dinheiro?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["crédito em conta", "12 meses"]
+    "question": "Quando o caixa acumula muito papel-moeda, a partir de qual quantia precisa recolher para o cofre?",
+    "expected_doc_id": "04_manual_operacao_lojas_pdv",
+    "required_phrases": ["2.500,00", "400,00"]
   },
   {
     "id": "Q16",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Quem é acionado quando ninguém atende um alerta urgente no plantão?",
-    "expected_doc_id": "runbook_sla_incidentes",
-    "required_phrases": ["PagerDuty", "Gerente de Engenharia"]
+    "question": "Em quantas vezes sem acréscimo dá para dividir no cartão próprio e qual a menor prestação aceita?",
+    "expected_doc_id": "05_politica_credito_crediario_pix",
+    "required_phrases": ["10x sem juros", "60,00"]
   },
   {
     "id": "Q17",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Em quanto tempo o serviço volta ao ar e quantos dados podem ser perdidos numa falha regional?",
-    "expected_doc_id": "runbook_sla_incidentes",
-    "required_phrases": ["4 horas", "15 minutos"]
+    "question": "Quantos dias a oficina credenciada tem para arrumar um aparelho estragado antes de eu exigir dinheiro de volta?",
+    "expected_doc_id": "06_guia_garantia_estendida_assistencia",
+    "required_phrases": ["30 dias corridos", "restituição integral"]
   },
   {
     "id": "Q18",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Podemos restringir nossos arquivos para ficarem hospedados apenas no Brasil ou na União Europeia?",
-    "expected_doc_id": "adendo_lgpd_seguranca",
-    "required_phrases": ["southamerica-east1", "desabilitada por padrão"]
+    "question": "Pequenos aparelhos baratos que quebram logo cedo podem ser trocados direto no balcão?",
+    "expected_doc_id": "06_guia_garantia_estendida_assistencia",
+    "required_phrases": ["350,00", "15 dias corridos"]
   },
   {
     "id": "Q19",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "O que acontece com nossos dados e backups depois de sairmos da plataforma?",
-    "expected_doc_id": "adendo_lgpd_seguranca",
-    "required_phrases": ["30 dias corridos", "35 dias corridos"]
+    "question": "Qual o percentual máximo tolerado de perdas e furtos sobre o faturamento líquido no ano?",
+    "expected_doc_id": "07_manual_prevencao_perdas_auditoria",
+    "required_phrases": ["0,85%", "0,55%"]
   },
   {
     "id": "Q20",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Quanto de desconto um vendedor pode oferecer sem precisar da aprovação do CFO?",
-    "expected_doc_id": "playbook_comercial_descontos",
-    "required_phrases": ["Diretor Comercial", "20%"]
+    "question": "Qual o maior percentual que um atendente comercial consegue ganhar quando bate muito além do objetivo mensal?",
+    "expected_doc_id": "09_guia_comissoes_metas_rh_lojas",
+    "required_phrases": ["3,2%", "2,5%"]
   },
   {
     "id": "Q21",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Qual o prazo máximo de uma prova de conceito gratuita e quando ocorre clawback de comissão?",
-    "expected_doc_id": "playbook_comercial_descontos",
-    "required_phrases": ["21 dias corridos"]
+    "question": "Qual o limite por dia de almoço e hotel quando um gestor visita outras unidades?",
+    "expected_doc_id": "09_guia_comissoes_metas_rh_lojas",
+    "required_phrases": ["110,00", "380,00"]
   },
   {
     "id": "Q22",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Qual a verba anual que funcionários têm para exames de certificação em nuvem e cursos?",
-    "expected_doc_id": "guia_beneficios_rh_2026",
-    "required_phrases": ["4.500,00", "6 meses"]
+    "question": "Quantos pontinhos acumulados preciso juntar no programa de fidelidade para trocar por desconto?",
+    "expected_doc_id": "11_clube_aurora_fidelidade",
+    "required_phrases": ["500 pontos", "180 dias corridos"]
   },
   {
     "id": "Q23",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Em quantos segundos uma chave de API comprometida deixa de funcionar após revogação?",
-    "expected_doc_id": "faq_suporte_clientes",
-    "required_phrases": ["30 segundos", "Revogar Imediatamente"]
+    "question": "Posso mudar o local de destino da minha compra depois que o faturamento fiscal já saiu?",
+    "expected_doc_id": "12_faq_sac_atendimento",
+    "required_phrases": ["NF-e", "recusa na entrega"]
   },
   {
     "id": "Q24",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Qual o preço mensal do plano Growth e quanto custa o add-on de TAM dedicado?",
-    "expected_doc_id": "catalogo_planos_precos",
-    "required_phrases": ["6.500,00"]
+    "question": "Quantas vezes o entregador passa na casa do cliente ausente antes da encomenda voltar?",
+    "expected_doc_id": "12_faq_sac_atendimento",
+    "required_phrases": ["3 tentativas"]
   },
   {
     "id": "Q25",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Precisamos mascarar CPF e telefone antes de enviar texto para modelos externos de LLM?",
-    "expected_doc_id": "ata_comite_arquitetura_q1",
-    "required_phrases": ["PII Redactor", "CPF"]
+    "question": "Em qual período a TI trava novas publicações nos sistemas por causa das promoções de novembro?",
+    "expected_doc_id": "13_ata_comite_black_friday_2026",
+    "required_phrases": ["18 de novembro", "2 de dezembro"]
   },
   {
     "id": "Q26",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Até que data a versão antiga v2 da API continua no ar antes de retornar erro 410?",
-    "expected_doc_id": "comunicado_migracao_v3",
-    "required_phrases": ["30 de setembro de 2026", "410"]
+    "question": "Quando fecha o galpão antigo de Guarulhos e para onde vai o estoque de geladeiras e lavadoras?",
+    "expected_doc_id": "14_comunicado_fechamento_cd_antigo",
+    "required_phrases": ["30 de junho", "CD-SP01"]
   },
   {
     "id": "Q27",
     "category": "hybrid",
     "answerable": true,
-    "question": "Na cláusula CL-11.1, qual câmara de arbitragem é eleita e qual etapa executiva antecede o processo?",
-    "expected_doc_id": "contrato_msa_2026",
-    "required_phrases": ["CL-11.1", "CAM-CCBC", "15 dias úteis"]
+    "question": "Na diretriz POL-TRK-04, por que móveis da linha LIN-MOVEIS-SOB não aceitam arrependimento após fabricação?",
+    "expected_doc_id": "01_politica_trocas_devolucoes",
+    "required_phrases": ["POL-TRK-04", "LIN-MOVEIS-SOB"]
   },
   {
     "id": "Q28",
     "category": "hybrid",
     "answerable": true,
-    "question": "No controle SEC-KEY-02, qual cifra protege os dados em repouso e de quanto em quanto tempo giram as chaves CMEK?",
-    "expected_doc_id": "adendo_lgpd_seguranca",
-    "required_phrases": ["SEC-KEY-02", "AES-256-GCM", "90 dias"]
+    "question": "Na cláusula CL-8.1, em quantas horas o comprovante digital POD precisa ser enviado e quais dados exige?",
+    "expected_doc_id": "03_contrato_transportadoras_2026",
+    "required_phrases": ["CL-8.1", "2 horas", "GPS"]
   },
   {
     "id": "Q29",
     "category": "hybrid",
     "answerable": true,
-    "question": "No controle DPA-6.4, com quantos dias de antecedência é avisada a entrada de um novo suboperador?",
-    "expected_doc_id": "adendo_lgpd_seguranca",
-    "required_phrases": ["DPA-6.4", "30 dias corridos", "15 dias corridos"]
+    "question": "Na regra POL-PIX-02, qual é o desconto no PIX à vista e em quantos minutos expira o QR Code?",
+    "expected_doc_id": "05_politica_credito_crediario_pix",
+    "required_phrases": ["POL-PIX-02", "5%", "30 minutos"]
   },
   {
     "id": "Q30",
     "category": "hybrid",
     "answerable": true,
-    "question": "Na especificação LIM-BATCH-500, qual o tamanho máximo de upload por requisição de ingestão?",
-    "expected_doc_id": "manual_operacoes_api",
-    "required_phrases": ["LIM-BATCH-500", "500 documentos", "15 MB"]
+    "question": "Os planos GAR-EST-12M e GAR-EST-24M cobrem danos elétricos ou cobram franquia do cliente?",
+    "expected_doc_id": "06_guia_garantia_estendida_assistencia",
+    "required_phrases": ["GAR-EST-24M", "danos elétricos", "franquia"]
   },
   {
     "id": "Q31",
     "category": "hybrid",
     "answerable": true,
-    "question": "Na severidade SEV-2, quais limites de taxa de erro e latência p95 acionam o incidente?",
-    "expected_doc_id": "runbook_sla_incidentes",
-    "required_phrases": ["SEV-2", "2%", "3.000 milissegundos"]
+    "question": "No controle PER-02, a partir de qual valor o cancelamento de cupom fiscal no PDV exige senha do gerente?",
+    "expected_doc_id": "07_manual_prevencao_perdas_auditoria",
+    "required_phrases": ["PER-02", "500,00", "RFID"]
   },
   {
     "id": "Q32",
     "category": "hybrid",
     "answerable": true,
-    "question": "No controle AUD-2026-01, qual tipo de MFA é exigido para acesso à VPN corporativa?",
-    "expected_doc_id": "relatorio_auditoria_iso27001",
-    "required_phrases": ["AUD-2026-01", "FIDO2", "SMS"]
+    "question": "No padrão MKT-04, qual avaliação mínima de estrelas e taxa de cancelamento o seller precisa manter?",
+    "expected_doc_id": "08_politica_fornecedores_marketplace",
+    "required_phrases": ["MKT-04", "4,3 estrelas", "2%"]
   },
   {
     "id": "Q33",
     "category": "hybrid",
     "answerable": true,
-    "question": "Na DECISÃO 3 do comitê de arquitetura, qual é o teto mensal de FinOps e em qual percentual dispara alerta?",
-    "expected_doc_id": "ata_comite_arquitetura_q1",
-    "required_phrases": ["US$ 12.000", "80%"]
+    "question": "No código API-429 do gateway do marketplace, qual o limite de requisições por minuto para sellers?",
+    "expected_doc_id": "10_manual_ti_erp_wms_integracoes",
+    "required_phrases": ["API-429", "300 requisições"]
   },
   {
     "id": "Q34",
     "category": "hybrid",
     "answerable": true,
-    "question": "Na migração para a API v3, qual cabeçalho X-API-Version é obrigatório e qual a janela de suporte estendido?",
-    "expected_doc_id": "comunicado_migracao_v3",
-    "required_phrases": ["X-API-Version: 2026-04", "60 dias"]
+    "question": "Na DECISÃO 2 da Black Friday, quantos temporários serão contratados para CD-SP01 e CD-MG02?",
+    "expected_doc_id": "13_ata_comite_black_friday_2026",
+    "required_phrases": ["180", "75", "CD-SP01"]
   },
   {
     "id": "Q35",
     "category": "unanswerable",
     "answerable": false,
-    "question": "O que diz a cláusula CL-99.8 sobre pagamentos em criptomoedas?",
+    "question": "O que diz a cláusula CL-99.8 sobre frete aéreo internacional para a Europa?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -283,7 +283,7 @@
     "id": "Q36",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Como resolver o código de erro ERR-9999?",
+    "question": "Como resolver o erro PDV-999 na impressora térmica?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -291,7 +291,7 @@
     "id": "Q37",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual operadora fornece o plano odontológico dos colaboradores da Vértice Cloud?",
+    "question": "Qual operadora fornece o plano odontológico e o Gympass dos funcionários?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -299,7 +299,7 @@
     "id": "Q38",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual firma externa de auditoria assinou o último relatório SOC 2 Tipo II?",
+    "question": "Qual o horário de funcionamento da filial do Shopping Barra em Salvador no domingo?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -307,7 +307,7 @@
     "id": "Q39",
     "category": "unanswerable",
     "answerable": false,
-    "question": "A API v4 já possui SDK oficial em linguagem Rust?",
+    "question": "A Lojas Aurora aceita pagamento via Bitcoin ou criptomoedas no checkout?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -315,7 +315,7 @@
     "id": "Q40",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual é o CEP e o andar do escritório da Vértice Cloud em Curitiba?",
+    "question": "Quem é o atual CEO e presidente do conselho de administração da Lojas Aurora?",
     "expected_doc_id": null,
     "required_phrases": []
   }

@@ -76,28 +76,31 @@ def test_chunk_document_dispatch() -> None:
 
 
 def test_pdf_section_aware_extracts_clauses_and_page_numbers() -> None:
-    pdf_doc = load_pdf_file(CORPUS_DIR / "contrato_msa_2026.pdf")
+    pdf_doc = load_pdf_file(CORPUS_DIR / "03_contrato_transportadoras_2026.pdf")
     assert pdf_doc.metadata["format"] == "pdf"
-    assert pdf_doc.metadata["page_count"] >= 1
+    assert pdf_doc.metadata["page_count"] == 2
 
     chunks = chunk_section_aware(pdf_doc)
     codes = [c.metadata.get("section_code") for c in chunks if c.metadata.get("section_code")]
-    assert {"CL-2.1", "CL-4.2", "CL-7.3", "CL-9.4", "CL-11.1"}.issubset(set(codes))
+    assert {"CL-3.2", "CL-5.4", "CL-8.1", "CL-10.3", "CL-12.1"}.issubset(set(codes))
 
-    cl_4_2 = next(c for c in chunks if c.metadata.get("section_code") == "CL-4.2")
-    assert cl_4_2.page_start == 1
-    assert "[[PAGE:" not in cl_4_2.text
-    assert "Página 1 de" not in cl_4_2.text
+    cl_3_2 = next(c for c in chunks if c.metadata.get("section_code") == "CL-3.2")
+    cl_10_3 = next(c for c in chunks if c.metadata.get("section_code") == "CL-10.3")
+    assert cl_3_2.page_start == 1
+    assert cl_10_3.page_start == 2
+    assert "[[PAGE:" not in cl_3_2.text
+    assert "Página 1 de" not in cl_3_2.text
 
 
 def test_section_aware_handles_numbered_pdf_and_plain_text() -> None:
-    hr_doc = load_pdf_file(CORPUS_DIR / "guia_beneficios_rh_2026.pdf")
+    hr_doc = load_pdf_file(CORPUS_DIR / "09_guia_comissoes_metas_rh_lojas.pdf")
+    assert hr_doc.metadata["page_count"] == 2
     hr_chunks = chunk_section_aware(hr_doc)
-    assert any("Viagens Corporativas" in c.section_path for c in hr_chunks)
-    assert any("140,00" in c.text for c in hr_chunks)
+    assert any("Viagens" in c.section_path and c.page_start == 2 for c in hr_chunks)
+    assert any("110,00" in c.text for c in hr_chunks)
 
-    ata_text = (CORPUS_DIR / "ata_comite_arquitetura_q1.txt").read_text(encoding="utf-8")
-    ata_doc = Document(doc_id="ata", title="Ata", content=ata_text)
+    ata_text = (CORPUS_DIR / "13_ata_comite_black_friday_2026.txt").read_text(encoding="utf-8")
+    ata_doc = Document(doc_id="ata", title="Ata Black Friday", content=ata_text)
     ata_chunks = chunk_section_aware(ata_doc)
-    assert any("DECISÃO 2" in c.section_path for c in ata_chunks)
+    assert any("DECISÃO 1" in c.section_path for c in ata_chunks)
     assert any("DECISÃO 3" in c.section_path for c in ata_chunks)

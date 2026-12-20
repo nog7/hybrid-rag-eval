@@ -1,0 +1,14 @@
+ATA DE REUNIÃO — COMITÊ EXECUTIVO DE BLACK FRIDAY 2026 (LOJAS AURORA)
+Data: 04/09/2026 | Participantes: COO, CFO, Diretor de Logística, CTO
+
+DECISÃO 1 — Janela de Code Freeze nos Sistemas de Venda
+Fica decretado congelamento total de deploys (code freeze) no e-commerce, PDV e integrações WMS entre 18 de novembro e 2 de dezembro de 2026, permitindo apenas hotfixes críticos de severidade P1 aprovados pelo CTO.
+
+DECISÃO 2 — Reforço Temporário nos Centros de Distribuição
+Aprovada a contratação de 180 operadores logísticos temporários para o CD-SP01 (Cajamar) e 75 temporários para o CD-MG02 (Contagem), com treinamento no coletor WMS concluído até 10 de novembro de 2026.
+
+DECISÃO 3 — Alçada de Desconto Promocional na Black Friday
+Descontos promocionais de campanha ficam limitados ao teto de 35% sobre o preço de tabela; qualquer oferta de vitrine acima de 35% requer aprovação prévia da Diretoria Financeira com validação de margem líquida positiva.
+
+DECISÃO 4 — Sala de Guerra 24x7
+A sala de guerra multidisciplinar (TI, Logística, SAC e Antifraude) operará em regime contínuo 24x7 da quinta-feira 26/11 às 18h00 até segunda-feira 30/11 às 23h59.

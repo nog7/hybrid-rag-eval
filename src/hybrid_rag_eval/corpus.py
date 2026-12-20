@@ -14,7 +14,10 @@ PAGE_MARKER_PREFIX = "[[PAGE:"
 PAGE_MARKER_RE = re.compile(r"\[\[PAGE:(\d+)\]\]")
 
 _FOOTER_PAGE_RE = re.compile(r"^P[aá]gina\s+\d+\s+de\s+\d+$", re.IGNORECASE)
-_FOOTER_BRAND_RE = re.compile(r"^Vértice Cloud(?:\s+Sistemas Ltda\.)?\s*·", re.IGNORECASE)
+_FOOTER_BRAND_RE = re.compile(
+    r"^(?:Lojas Aurora Varejo S\.A\.|Vértice Cloud(?:\s+Sistemas Ltda\.)?)(?:\s*·.*)?$",
+    re.IGNORECASE,
+)
 _RUNNING_DOC_CODE_RE = re.compile(r"^[A-Z]{3}-[A-Z0-9-]+-20\d{2}(?:-[A-Z]{2})?$")
 
 # General structural heading patterns across PDFs, legal contracts, policies, and plain text.

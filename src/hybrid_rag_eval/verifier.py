@@ -15,7 +15,9 @@ from hybrid_rag_eval.text_utils import STOPWORDS, TOKEN_RE, stem_word, strip_acc
 ABSTENTION_MARKERS = ("EVIDENCIA_INSUFICIENTE", "INSUFFICIENT_EVIDENCE")
 
 _CITATION_RE = re.compile(r"\[([^\[\]\s]+)\]")
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\"'(])")
+_SENTENCE_SPLIT_RE = re.compile(
+    r"(?<!\bArt)(?<!\bLtda)(?<!\bS\.A)(?<!\bInc)(?<!\bPar)(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\"'(])"
+)
 # Numbers, percentages (PT comma or EN dot), and explicit clause/error codes.
 _STRICT_FACT_RE = re.compile(
     r"\b(?:[A-Z]{2,5}-[A-Z0-9]+(?:[.-][A-Z0-9]+)*|\d+(?:[.,]\d+)?%?)\b"
