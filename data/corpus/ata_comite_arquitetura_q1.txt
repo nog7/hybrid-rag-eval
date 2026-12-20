@@ -1,0 +1,11 @@
+ATA DE REUNIÃO — COMITÊ DE ARQUITETURA E IA (Q1/2026)
+Data: 12/02/2026 | Participantes: CTO, Staff AI Engineer, Lead SRE, DPO
+
+DECISÃO 1 — Migração de Banco Relacional para PostgreSQL 16
+Ficou aprovado o cronograma de migração de todos os clusters de metadados do PostgreSQL 14 para o PostgreSQL 16 até 31 de agosto de 2026, utilizando replicação lógica com janela de cutover inferior a 5 minutos.
+
+DECISÃO 2 — Mascaramento Obrigatório de PII Antes de Modelos Externos
+Fica estritamente proibido enviar CPF, CNPJ de pessoa física, número de cartão ou telefone em texto claro para provedores externos de LLM sem passar previamente pelo middleware determinístico de anonimização (PII Redactor) da camada de gateway.
+
+DECISÃO 3 — Teto Mensal de FinOps para Inferência de IA
+O comitê estabeleceu teto orçamentário mensal de US$ 12.000 para chamadas de embeddings e geração em provedores externos, com alerta automático no Slack de FinOps ao atingir 80% da cota (US$ 9.600) e ativação de cache semântico agressivo em 95%.

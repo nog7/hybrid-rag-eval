@@ -1,0 +1,12 @@
+De: engenharia-apis@verticecloud.example
+Para: clientes-integracoes@verticecloud.example
+Data: 05/03/2026
+Assunto: Descontinuação da API v2 e Migração Obrigatória para a API v3
+
+Prezados clientes e parceiros técnicos,
+
+Informamos que a API v2 será oficialmente descontinuada em 30 de setembro de 2026. A partir dessa data, requisições para endpoints /v2/ passarão a retornar HTTP 410 Gone.
+
+Para migrar para a API v3, todas as integrações devem passar a enviar o cabeçalho obrigatório X-API-Version: 2026-04 e adaptar o parser de resposta para o campo estruturado citations[] contendo o número da página do documento PDF.
+
+Clientes no plano Enterprise que precisarem de prazo adicional podem contratar formalmente uma janela de suporte estendido de 60 dias (até 29 de novembro de 2026) mediante abertura de chamado técnico até 15 de agosto de 2026.

@@ -53,8 +53,8 @@ def test_fastapi_ingest_query_and_health() -> None:
         )
         assert ingest_resp.status_code == 200
         body = ingest_resp.json()
-        assert body["documents_ingested"] == 5
-        assert body["chunks_indexed"] >= 20
+        assert body["documents_ingested"] == 12
+        assert body["chunks_indexed"] >= 45
 
         # Grounded hybrid query in Portuguese with PDF page citation
         q_resp = client.post(

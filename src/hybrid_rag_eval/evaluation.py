@@ -236,14 +236,21 @@ def render_markdown_report(
     dataset_size: int,
     answerable_size: int,
     unanswerable_size: int,
+    category_counts: dict[str, int] | None = None,
 ) -> str:
     """Format benchmark results into a clean GitHub-flavored Markdown report."""
+    counts = category_counts or {}
+    cat_summary = (
+        f"{counts.get('exact_code', 0)} exact-code, "
+        f"{counts.get('semantic_paraphrase', 0)} semantic paraphrase, "
+        f"{counts.get('hybrid', 0)} hybrid"
+    )
     lines = [
         "# Offline Evaluation Report (`hybrid-rag-eval`)",
         "",
         (
             f"- **Dataset:** {dataset_size} queries "
-            f"({answerable_size} answerable: 10 exact-code, 10 semantic paraphrase, 6 hybrid; "
+            f"({answerable_size} answerable: {cat_summary}; "
             f"{unanswerable_size} unanswerable out-of-scope)"
         ),
         (
@@ -326,12 +333,16 @@ def run_benchmark_and_save(
     guard_audit = run_unsupported_guard_audit()
     answerable_size = sum(1 for item in dataset if item.answerable)
     unanswerable_size = len(dataset) - answerable_size
+    category_counts: dict[str, int] = {}
+    for item in dataset:
+        category_counts[item.category] = category_counts.get(item.category, 0) + 1
     markdown = render_markdown_report(
         matrix=matrix,
         guard_audit=guard_audit,
         dataset_size=len(dataset),
         answerable_size=answerable_size,
         unanswerable_size=unanswerable_size,
+        category_counts=category_counts,
     )
 
     payload = {

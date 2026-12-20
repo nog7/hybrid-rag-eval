@@ -81,14 +81,38 @@
   },
   {
     "id": "Q11",
+    "category": "exact_code",
+    "answerable": true,
+    "question": "O que exige o achado AUD-2026-02?",
+    "expected_doc_id": "relatorio_auditoria_iso27001",
+    "required_phrases": ["AUD-2026-02", "60 dias corridos"]
+  },
+  {
+    "id": "Q12",
+    "category": "exact_code",
+    "answerable": true,
+    "question": "Qual o prazo definido em AUD-2026-03?",
+    "expected_doc_id": "relatorio_auditoria_iso27001",
+    "required_phrases": ["AUD-2026-03", "72 horas"]
+  },
+  {
+    "id": "Q13",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Um comprador insatisfeito consegue receber o dinheiro de volta ao desistir de uma assinatura anual?",
+    "question": "Um cliente insatisfeito consegue receber o dinheiro de volta ao desistir de uma assinatura anual?",
     "expected_doc_id": "politica_reembolso_cobranca",
     "required_phrases": ["14 dias corridos", "500 chamadas"]
   },
   {
-    "id": "Q12",
+    "id": "Q14",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Qual o teto diário para alimentação e hotel quando um colaborador viaja a trabalho?",
+    "expected_doc_id": "guia_beneficios_rh_2026",
+    "required_phrases": ["140,00", "480,00"]
+  },
+  {
+    "id": "Q15",
     "category": "semantic_paraphrase",
     "answerable": true,
     "question": "Se cortarmos a quantidade de assentos no meio do contrato, recebemos estorno em dinheiro?",
@@ -96,15 +120,7 @@
     "required_phrases": ["crédito em conta", "12 meses"]
   },
   {
-    "id": "Q13",
-    "category": "semantic_paraphrase",
-    "answerable": true,
-    "question": "Como obter isenção de tributos nas notas fiscais e qual o prazo para ajuste retroativo?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["portal fiscal", "90 dias corridos"]
-  },
-  {
-    "id": "Q14",
+    "id": "Q16",
     "category": "semantic_paraphrase",
     "answerable": true,
     "question": "Quem é acionado quando ninguém atende um alerta urgente no plantão?",
@@ -112,7 +128,7 @@
     "required_phrases": ["PagerDuty", "Gerente de Engenharia"]
   },
   {
-    "id": "Q15",
+    "id": "Q17",
     "category": "semantic_paraphrase",
     "answerable": true,
     "question": "Em quanto tempo o serviço volta ao ar e quantos dados podem ser perdidos numa falha regional?",
@@ -120,7 +136,7 @@
     "required_phrases": ["4 horas", "15 minutos"]
   },
   {
-    "id": "Q16",
+    "id": "Q18",
     "category": "semantic_paraphrase",
     "answerable": true,
     "question": "Podemos restringir nossos arquivos para ficarem hospedados apenas no Brasil ou na União Europeia?",
@@ -128,7 +144,7 @@
     "required_phrases": ["southamerica-east1", "desabilitada por padrão"]
   },
   {
-    "id": "Q17",
+    "id": "Q19",
     "category": "semantic_paraphrase",
     "answerable": true,
     "question": "O que acontece com nossos dados e backups depois de sairmos da plataforma?",
@@ -136,31 +152,63 @@
     "required_phrases": ["30 dias corridos", "35 dias corridos"]
   },
   {
-    "id": "Q18",
-    "category": "semantic_paraphrase",
-    "answerable": true,
-    "question": "Como nossa integração deve reagir quando for bloqueada por excesso de chamadas por minuto?",
-    "expected_doc_id": "manual_operacoes_api",
-    "required_phrases": ["Retry-After", "backoff exponencial"]
-  },
-  {
-    "id": "Q19",
-    "category": "semantic_paraphrase",
-    "answerable": true,
-    "question": "Qual o prazo para contestar uma cobrança errada numa fatura?",
-    "expected_doc_id": "politica_reembolso_cobranca",
-    "required_phrases": ["15 dias úteis", "10 dias úteis"]
-  },
-  {
     "id": "Q20",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Consultores externos podem acessar o ambiente sem autorização do administrador de segurança?",
-    "expected_doc_id": "contrato_msa_2026",
-    "required_phrases": ["consultores terceirizados", "administrador de segurança"]
+    "question": "Quanto de desconto um vendedor pode oferecer sem precisar da aprovação do CFO?",
+    "expected_doc_id": "playbook_comercial_descontos",
+    "required_phrases": ["Diretor Comercial", "20%"]
   },
   {
     "id": "Q21",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Qual o prazo máximo de uma prova de conceito gratuita e quando ocorre clawback de comissão?",
+    "expected_doc_id": "playbook_comercial_descontos",
+    "required_phrases": ["21 dias corridos"]
+  },
+  {
+    "id": "Q22",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Qual a verba anual que funcionários têm para exames de certificação em nuvem e cursos?",
+    "expected_doc_id": "guia_beneficios_rh_2026",
+    "required_phrases": ["4.500,00", "6 meses"]
+  },
+  {
+    "id": "Q23",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Em quantos segundos uma chave de API comprometida deixa de funcionar após revogação?",
+    "expected_doc_id": "faq_suporte_clientes",
+    "required_phrases": ["30 segundos", "Revogar Imediatamente"]
+  },
+  {
+    "id": "Q24",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Qual o preço mensal do plano Growth e quanto custa o add-on de TAM dedicado?",
+    "expected_doc_id": "catalogo_planos_precos",
+    "required_phrases": ["6.500,00"]
+  },
+  {
+    "id": "Q25",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Precisamos mascarar CPF e telefone antes de enviar texto para modelos externos de LLM?",
+    "expected_doc_id": "ata_comite_arquitetura_q1",
+    "required_phrases": ["PII Redactor", "CPF"]
+  },
+  {
+    "id": "Q26",
+    "category": "semantic_paraphrase",
+    "answerable": true,
+    "question": "Até que data a versão antiga v2 da API continua no ar antes de retornar erro 410?",
+    "expected_doc_id": "comunicado_migracao_v3",
+    "required_phrases": ["30 de setembro de 2026", "410"]
+  },
+  {
+    "id": "Q27",
     "category": "hybrid",
     "answerable": true,
     "question": "Na cláusula CL-11.1, qual câmara de arbitragem é eleita e qual etapa executiva antecede o processo?",
@@ -168,7 +216,7 @@
     "required_phrases": ["CL-11.1", "CAM-CCBC", "15 dias úteis"]
   },
   {
-    "id": "Q22",
+    "id": "Q28",
     "category": "hybrid",
     "answerable": true,
     "question": "No controle SEC-KEY-02, qual cifra protege os dados em repouso e de quanto em quanto tempo giram as chaves CMEK?",
@@ -176,7 +224,7 @@
     "required_phrases": ["SEC-KEY-02", "AES-256-GCM", "90 dias"]
   },
   {
-    "id": "Q23",
+    "id": "Q29",
     "category": "hybrid",
     "answerable": true,
     "question": "No controle DPA-6.4, com quantos dias de antecedência é avisada a entrada de um novo suboperador?",
@@ -184,7 +232,7 @@
     "required_phrases": ["DPA-6.4", "30 dias corridos", "15 dias corridos"]
   },
   {
-    "id": "Q24",
+    "id": "Q30",
     "category": "hybrid",
     "answerable": true,
     "question": "Na especificação LIM-BATCH-500, qual o tamanho máximo de upload por requisição de ingestão?",
@@ -192,7 +240,7 @@
     "required_phrases": ["LIM-BATCH-500", "500 documentos", "15 MB"]
   },
   {
-    "id": "Q25",
+    "id": "Q31",
     "category": "hybrid",
     "answerable": true,
     "question": "Na severidade SEV-2, quais limites de taxa de erro e latência p95 acionam o incidente?",
@@ -200,15 +248,31 @@
     "required_phrases": ["SEV-2", "2%", "3.000 milissegundos"]
   },
   {
-    "id": "Q26",
+    "id": "Q32",
     "category": "hybrid",
     "answerable": true,
-    "question": "Como o erro ERR-2041 trata citações inventadas ou apontando para chunk_id inexistente?",
-    "expected_doc_id": "manual_operacoes_api",
-    "required_phrases": ["ERR-2041", "bloqueia imediatamente", "abstenção segura"]
+    "question": "No controle AUD-2026-01, qual tipo de MFA é exigido para acesso à VPN corporativa?",
+    "expected_doc_id": "relatorio_auditoria_iso27001",
+    "required_phrases": ["AUD-2026-01", "FIDO2", "SMS"]
   },
   {
-    "id": "Q27",
+    "id": "Q33",
+    "category": "hybrid",
+    "answerable": true,
+    "question": "Na DECISÃO 3 do comitê de arquitetura, qual é o teto mensal de FinOps e em qual percentual dispara alerta?",
+    "expected_doc_id": "ata_comite_arquitetura_q1",
+    "required_phrases": ["US$ 12.000", "80%"]
+  },
+  {
+    "id": "Q34",
+    "category": "hybrid",
+    "answerable": true,
+    "question": "Na migração para a API v3, qual cabeçalho X-API-Version é obrigatório e qual a janela de suporte estendido?",
+    "expected_doc_id": "comunicado_migracao_v3",
+    "required_phrases": ["X-API-Version: 2026-04", "60 dias"]
+  },
+  {
+    "id": "Q35",
     "category": "unanswerable",
     "answerable": false,
     "question": "O que diz a cláusula CL-99.8 sobre pagamentos em criptomoedas?",
@@ -216,7 +280,7 @@
     "required_phrases": []
   },
   {
-    "id": "Q28",
+    "id": "Q36",
     "category": "unanswerable",
     "answerable": false,
     "question": "Como resolver o código de erro ERR-9999?",
@@ -224,34 +288,34 @@
     "required_phrases": []
   },
   {
-    "id": "Q29",
+    "id": "Q37",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual é a duração da licença maternidade e paternidade dos funcionários da Vértice Cloud?",
+    "question": "Qual operadora fornece o plano odontológico dos colaboradores da Vértice Cloud?",
     "expected_doc_id": null,
     "required_phrases": []
   },
   {
-    "id": "Q30",
+    "id": "Q38",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual empresa de auditoria externa assinou o último relatório SOC 2 Tipo II?",
+    "question": "Qual firma externa de auditoria assinou o último relatório SOC 2 Tipo II?",
     "expected_doc_id": null,
     "required_phrases": []
   },
   {
-    "id": "Q31",
+    "id": "Q39",
     "category": "unanswerable",
     "answerable": false,
-    "question": "O plano Enterprise inclui aplicativo nativo gratuito para iOS e Android?",
+    "question": "A API v4 já possui SDK oficial em linguagem Rust?",
     "expected_doc_id": null,
     "required_phrases": []
   },
   {
-    "id": "Q32",
+    "id": "Q40",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Qual é o endereço completo e o CEP da sede física da Vértice Cloud em Curitiba?",
+    "question": "Qual é o CEP e o andar do escritório da Vértice Cloud em Curitiba?",
     "expected_doc_id": null,
     "required_phrases": []
   }

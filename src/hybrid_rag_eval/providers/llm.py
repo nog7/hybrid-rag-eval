@@ -47,6 +47,10 @@ _GENERIC_BRAND_TOKENS = frozenset(
         "tier",
         "company",
         "platform",
+        "relatorio",
+        "documento",
+        "politica",
+        "manual",
     }
 )
 
@@ -323,7 +327,6 @@ def _content_tokens(text: str) -> set[str]:
         folded = strip_accents(tok.lower())
         if folded in STOPWORDS or folded in _GENERIC_BRAND_TOKENS or len(folded) < 2:
             continue
-        tokens.add(folded)
         tokens.add(stem_word(folded))
     return tokens
 
@@ -383,6 +386,6 @@ def _score_sentence(
     shared_tokens = q_tokens & s_tokens
     if not shared_tokens and len(shared_concepts) < 1:
         return 0.0
-    if len(shared_tokens) <= 1 and len(shared_concepts) <= 1 and lexical_score < 0.22:
+    if len(shared_tokens) <= 1 and len(shared_concepts) <= 1 and lexical_score < 0.45:
         return 0.15 * lexical_score + 0.10 * concept_score
     return 0.50 * lexical_score + 0.50 * concept_score

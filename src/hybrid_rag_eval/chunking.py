@@ -1,17 +1,17 @@
-"""Estratégias comparáveis de chunking: janela fixa vs sensível a seções (Markdown e PDF)."""
+"""Estratégias comparáveis de chunking: janela fixa vs sensível a seções (multi-formato)."""
 
 from __future__ import annotations
 
 import re
 
-from hybrid_rag_eval.corpus import PAGE_MARKER_RE
+from hybrid_rag_eval.corpus import (
+    PAGE_MARKER_RE,
+    is_section_heading_line,
+)
 from hybrid_rag_eval.models import Chunk, ChunkingStrategy, Document
+from hybrid_rag_eval.text_utils import INLINE_CODE_RE
 
 _MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-_PDF_SECTION_RE = re.compile(
-    r"^([A-Z]{2,5}-[A-Z0-9]+(?:[.-][A-Z0-9]+)*)\s+[\u2014\u2013-]\s+(.+?)\s*$"
-)
-_CODE_PREFIX_RE = re.compile(r"^([A-Z]{2,5}-[A-Z0-9]+(?:[.-][A-Z0-9]+)*)\b")
 
 
 def chunk_document(
@@ -99,7 +99,7 @@ def chunk_section_aware(
     max_chars: int = 1400,
     overlap: int = 90,
 ) -> list[Chunk]:
-    """Split Markdown or structured PDF documents along clause/section headings."""
+    """Split Markdown, PDFs, legal clauses, numbered policies, and plain text by section."""
     lines = document.content.splitlines()
     heading_stack: list[tuple[int, str]] = []
     current_lines: list[str] = []
@@ -117,8 +117,8 @@ def chunk_section_aware(
         else:
             path = document.title
             leaf_heading = document.title
-        code_match = _CODE_PREFIX_RE.match(leaf_heading)
-        section_code = code_match.group(1) if code_match else None
+        code_match = INLINE_CODE_RE.search(leaf_heading)
+        section_code = code_match.group(0) if code_match else None
         full_text = f"{leaf_heading}\n{body}" if leaf_heading not in body else body
         p_start = min(current_pages) if current_pages else None
         p_end = max(current_pages) if current_pages else None
@@ -146,12 +146,10 @@ def chunk_section_aware(
             heading_stack.append((level, title))
             continue
 
-        pdf_sec_match = _PDF_SECTION_RE.match(stripped)
-        if pdf_sec_match:
+        if is_section_heading_line(stripped):
             flush_section()
             current_lines = []
             current_pages = {active_page} if active_page is not None else set()
-            # Keep document title at level 1 and clause/policy section at level 2.
             heading_stack = [(1, document.title), (2, stripped)]
             continue
 
@@ -209,7 +207,7 @@ def _extract_text_and_page_spans(content: str) -> tuple[str, list[tuple[int, int
         if not normalized:
             continue
         if parts:
-            cursor += 1  # separating space
+            cursor += 1
         start_pos = cursor
         parts.append(normalized)
         cursor += len(normalized)

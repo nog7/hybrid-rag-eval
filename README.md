@@ -2,20 +2,20 @@
 
 # hybrid-rag-eval
 
-RAG híbrido sobre documentos PDF corporativos (**SQLite FTS5 BM25 + busca vetorial + Reciprocal Rank Fusion adaptativo**) com rastreabilidade de página, verificação determinística de citações por frase e suíte de avaliação offline.
+RAG híbrido sobre bases documentais heterogêneas (**SQLite FTS5 BM25 + busca vetorial + Reciprocal Rank Fusion adaptativo**) com suporte a PDFs com layouts distintos, Markdown e texto puro, rastreabilidade de página, verificação determinística de citações por frase e suíte de avaliação offline.
 
 ## Problema e por que RAG ingênuo falha
 
-1. **Busca apenas vetorial erra identificadores exatos:** embeddings densos perdem precisão em números de cláusulas (`CL-4.2`), códigos de política (`POL-REF-07`), níveis de SLA (`SLA-T1`) e códigos de erro de API (`ERR-4092`).
-2. **Chunking de tamanho fixo quebra cláusulas e tabelas em PDFs:** janelas deslizantes de caracteres misturam cabeçalhos, rodapés e tabelas, separando o código da cláusula de seus prazos e percentuais.
-3. **Geração sem lastro verificável vaza alucinações:** sem validação determinística pós-geração, LLMs inventam IDs de chunks, alteram percentuais/prazos ou respondem perguntas fora do escopo em vez de se abster.
+1. **Busca apenas vetorial erra identificadores exatos:** embeddings densos perdem precisão em números de cláusulas (`CL-4.2`), achados de auditoria (`AUD-2026-02`), níveis de SLA (`SLA-T1`) e códigos de erro (`ERR-4092`).
+2. **Chunking de tamanho fixo quebra estruturas heterogêneas:** janelas deslizantes de caracteres cortam cláusulas jurídicas, tabelas financeiras, atas de reunião e e-mails no meio, derrubando recall e MRR mesmo quando o documento correto foi indexado.
+3. **Colisões de vocabulário e geração sem lastro enganam o usuário:** bases reais misturam assuntos parecidos (ex.: *reembolso de viagem de colaborador* no RH vs *reembolso de assinatura SaaS* no Financeiro). Sem verificação determinística pós-geração, LLMs misturam contextos, inventam IDs de chunks ou alteram valores numéricos.
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
-    Docs["Corpus em PDF (PT-BR)<br/>5 documentos corporativos estilizados"] --> PDF["Extrator PDF (pypdf)<br/>Limpeza de rodapés + mapa de páginas"]
-    PDF --> Chunk["Chunking<br/>fixed_size vs section_aware"]
+    Docs["Corpus Heterogêneo (12 docs PT-BR)<br/>8 PDFs distintos + 2 Markdown + 2 TXT"] --> Ingest["Extração Multi-Formato<br/>pypdf (limpeza + mapa de páginas) / MD / TXT"]
+    Ingest --> Chunk["Chunking Comparável<br/>fixed_size vs section_aware generalizado"]
     Chunk --> FTS["SQLite FTS5<br/>BM25 + remove_diacritics"]
     Chunk --> Vec["SQLite Float32<br/>Índice Vetorial Cosseno"]
 
@@ -29,42 +29,52 @@ flowchart LR
     Gen --> Ver["Verificador de Citações e Fatos<br/>IDs válidos + guarda lexical/numérica"]
     Ver --> API["FastAPI (/ingest/pdf, /query) & CLI<br/>Resposta + Citações c/ Página + Auditoria"]
 
-    Eval["Suíte Offline (eval/)<br/>32 perguntas PT-BR + 6 casos adversariais"] -.-> RRF
+    Eval["Suíte Offline (eval/)<br/>40 perguntas PT-BR + 6 casos adversariais"] -.-> RRF
     Eval -.-> Ver
 ```
 
-## Corpus em PDF (Português)
+## Corpus Heterogêneo (12 Documentos em Português)
 
-O repositório inclui 5 documentos PDF estilizados multipágina em `data/corpus/` (gerados de forma reproduzível via `scripts/generate_corpus_pdfs.py`, com cabeçalho executivo, tabelas, caixas de alerta e rodapé numerado):
+Para evitar viés de template único, `data/corpus/` reúne **12 documentos de estilos, formatos e domínios distintos** (reproduzíveis via `scripts/generate_corpus_pdfs.py`), incluindo colisões propositais de vocabulário (*reembolso*, *60 dias*, *auditoria*):
 
-- `contrato_msa_2026.pdf` — Contrato Master de Serviços SaaS (`CL-2.1`, `CL-4.2`, `CL-7.3`, `CL-9.4`, `CL-11.1`)
-- `politica_reembolso_cobranca.pdf` — Política Financeira, Reembolso e Créditos de SLA (`POL-REF-07`, `POL-REF-12`, `POL-CRD-14`, `POL-INV-03`, `POL-TAX-09`)
-- `runbook_sla_incidentes.pdf` — SLA, Severidades, Plantão On-Call e DR (`SLA-T1`, `SLA-T2`, `SEV-1`, `SEV-2`, `RUN-ESC-04`, `RUN-DR-08`)
-- `adendo_lgpd_seguranca.pdf` — Adendo LGPD/DPA, Criptografia e Expurgo (`DPA-3.2`, `DPA-5.1`, `DPA-6.4`, `SEC-KEY-02`, `SEC-RET-09`)
-- `manual_operacoes_api.pdf` — Manual Técnico da API e Catálogo de Erros (`LIM-BATCH-500`, `ERR-2041`, `ERR-4092`, `ERR-4290`, `ERR-5108`)
+**8 PDFs estilizados com layouts e estruturas diferentes:**
+- `contrato_msa_2026.pdf` — Contrato jurídico formal em Times-Roman sem banner (`CLÁUSULA 2ª (CL-2.1)` a `CLÁUSULA 11ª`, `§ 1º`, `§ 2º`)
+- `politica_reembolso_cobranca.pdf` — Política financeira com seções numeradas (`1.` a `5.`) e tabela de créditos SLA (`POL-CRD-14`)
+- `runbook_sla_incidentes.pdf` — Runbook operacional SRE (`SLA-T1`, `SEV-1`, `SEV-2`, `RUN-ESC-04`, `RUN-DR-08`)
+- `adendo_lgpd_seguranca.pdf` — Adendo regulatório LGPD/DPA (`DPA-3.2`, `DPA-5.1`, `SEC-KEY-02`, `SEC-RET-09`)
+- `manual_operacoes_api.pdf` — Referência técnica de API com blocos JSON/HTTP em Courier (`LIM-BATCH-500`, `ERR-2041` a `ERR-5108`)
+- `playbook_comercial_descontos.pdf` — Playbook comercial **sem códigos nos títulos**, com tabela de alçadas de desconto, PoCs e clawback
+- `relatorio_auditoria_iso27001.pdf` — Relatório executivo de auditoria interna ISO/IEC 27001 (`AUD-2026-01` a `AUD-2026-04`)
+- `guia_beneficios_rh_2026.pdf` — Guia de RH, trabalho híbrido, reembolso de viagens e certificações (colisão real com o termo *reembolso*)
+
+**4 documentos em Markdown e texto puro (sem formatação PDF):**
+- `faq_suporte_clientes.md` — Base de conhecimento / FAQ em Markdown (revogação de chave, SSO SAML/OIDC, retenção de logs, burst)
+- `catalogo_planos_precos.md` — Catálogo comercial de planos Starter, Growth, Enterprise e add-ons (CMEK e TAM)
+- `ata_comite_arquitetura_q1.txt` — Ata de reunião técnica em texto corrido (`DECISÃO 1` a `DECISÃO 3`: PostgreSQL 16, PII Redactor, teto FinOps)
+- `comunicado_migracao_v3.txt` — E-mail corporativo em texto puro (`De:`, `Para:`, `Assunto:`) sobre descontinuação da API v2 e header `X-API-Version`
 
 ## Resultados da Avaliação
 
-Medidos localmente com `python -m eval.benchmark` diretamente sobre os 5 PDFs em português e o conjunto de referência de 32 perguntas (`eval/dataset.json`: 10 códigos exatos, 10 paráfrases semânticas, 6 híbridas e 6 fora de escopo/sem resposta), além de 6 casos adversariais de alucinação.
+Medidos localmente com `python -m eval.benchmark` sobre todos os **12 documentos** (58–62 chunks) e **40 perguntas** (`eval/dataset.json`: 12 códigos exatos, 14 paráfrases semânticas distribuídas pelos 12 documentos, 8 híbridas e 6 fora de escopo com *near-misses*), além de 6 casos adversariais de alucinação.
 
 ### Matriz Geral de Recuperação e Lastro
 
 | Chunking | Recuperador | Chunks | Recall@3 | Recall@5 | MRR | Citação Válida | Acurácia de Abstenção | Latência Média |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `fixed_size` | `bm25` | 45 | 53.8% | 57.7% | 0.444 | 100.0% | 100.0% | 1.49 ms |
-| `fixed_size` | `vector` | 45 | 46.2% | 50.0% | 0.411 | 100.0% | 100.0% | 2.44 ms |
-| `fixed_size` | `hybrid` | 45 | 53.8% | 61.5% | 0.498 | 100.0% | 100.0% | 3.19 ms |
-| `section_aware` | `bm25` | 31 | 92.3% | 92.3% | 0.904 | 100.0% | 100.0% | 1.57 ms |
-| `section_aware` | `vector` | 31 | 73.1% | 73.1% | 0.667 | 100.0% | 100.0% | 2.13 ms |
-| **`section_aware`** | **`hybrid`** | **31** | **96.2%** | **96.2%** | **0.936** | **100.0%** | **100.0%** | **2.98 ms** |
+| `fixed_size` | `bm25` | 62 | 70.6% | 70.6% | 0.632 | 100.0% | 83.3% | 1.73 ms |
+| `fixed_size` | `vector` | 62 | 55.9% | 58.8% | 0.453 | 100.0% | 83.3% | 2.88 ms |
+| `fixed_size` | `hybrid` | 62 | 70.6% | 73.5% | 0.654 | 100.0% | 83.3% | 3.87 ms |
+| `section_aware` | `bm25` | 58 | 94.1% | 97.1% | 0.899 | 100.0% | 83.3% | 1.30 ms |
+| `section_aware` | `vector` | 58 | 67.7% | 73.5% | 0.627 | 100.0% | 83.3% | 2.59 ms |
+| **`section_aware`** | **`hybrid`** | **58** | **97.1%** | **100.0%** | **0.909** | **100.0%** | **83.3%** | **3.86 ms** |
 
 ### Quebra por Tipo de Pergunta (`section_aware`)
 
 | Recuperador | Código Exato R@3 | Código Exato MRR | Semântica R@3 | Semântica MRR | Híbrida R@3 | Híbrida MRR |
 |---|---:|---:|---:|---:|---:|---:|
-| `bm25` | 100.0% | 1.000 | 80.0% | 0.750 | 100.0% | 1.000 |
-| `vector` | 30.0% | 0.183 | 100.0% | 1.000 | 100.0% | 0.917 |
-| **`hybrid`** | **100.0%** | **1.000** | **90.0%** | **0.833** | **100.0%** | **1.000** |
+| `bm25` | 100.0% | 0.944 | 85.7% | 0.804 | 100.0% | 1.000 |
+| `vector` | 25.0% | 0.153 | 85.7% | 0.857 | 100.0% | 0.938 |
+| **`hybrid`** | **100.0%** | **0.944** | **92.9%** | **0.827** | **100.0%** | **1.000** |
 
 ### Auditoria de Bloqueio de Respostas sem Suporte
 
@@ -79,11 +89,11 @@ A verificação determinística (`src/hybrid_rag_eval/verifier.py`) bloqueou **6
 
 ## Decisões de Engenharia e Trade-offs
 
-- **Extração de PDF com rastreabilidade de página e limpeza de ruído:** `pypdf` extrai página a página removendo cabeçalhos/rodapés repetitivos (`Página X de Y`) e preservando `page_start`/`page_end` em cada chunk e citação retornada pela API.
-- **Chunking por seção (`section_aware`) vs janela fixa (`fixed_size`):** reconhece tanto títulos Markdown quanto cabeçalhos estruturados de cláusulas em PDF (`CL-4.2 — ...`, `POL-REF-07 — ...`), elevando o `Recall@3` do modo híbrido de **53.8% para 96.2%** (+42.4 p.p.).
-- **SQLite FTS5 preparado para português e códigos exatos:** configurado com `unicode61 remove_diacritics 2 tokenchars '-._'` para ignorar divergências de acentuação (`cobrança`/`cobranca`, `cláusula`/`clausula`) sem quebrar códigos com hífen ou ponto.
-- **RRF adaptativo por perfil de consulta:** usa fusão equilibrada (`k=60`) em perguntas conceituais/paráfrases e prioriza precisão lexical quando a pergunta cita identificadores explícitos (`CL-4.2`, `ERR-4092`), evitando que ruído vetorial derrube o top-1 exato e elevando o MRR para **0.936**.
-- **Verificador determinístico de citações e fatos estritos:** valida tags `[chunk_id]`, existência na janela recuperada e aderência lexical/numérica (incluindo decimais em vírgula `1,5%` e ponto `3.000`), com 100% de bloqueio de alucinações numéricas e 100% de abstenção fora de escopo.
+- **Chunker `section_aware` generalizado para layouts reais:** reconhece títulos Markdown (`##`), cláusulas jurídicas brasileiras (`CLÁUSULA 4ª (CL-4.2)`), seções numeradas (`1. Alçadas...`), achados/códigos (`AUD-2026-01`, `ERR-4092`), atas (`DECISÃO 1 — ...`) e e-mails (`Assunto:`), elevando o `Recall@3` do modo híbrido de **70.6% para 97.1%** (+26.5 p.p.) e o `MRR` de **0.654 para 0.909**.
+- **Extração de PDF com rastreabilidade de página e limpeza de ruído:** `pypdf` extrai página a página removendo rodapés repetitivos (`Página X de Y`) e preservando `page_start`/`page_end` em cada chunk e citação retornada pela API.
+- **SQLite FTS5 preparado para português e códigos exatos:** configurado com `unicode61 remove_diacritics 2 tokenchars '-._'` para normalizar acentos (`cobrança`/`cobranca`) sem quebrar códigos com hífen ou ponto.
+- **RRF adaptativo por perfil de consulta:** usa fusão equilibrada (`k=60`) em consultas semânticas — onde o híbrido superou **ambos** os recuperadores isolados (`92.9%` R@3 vs `85.7%` BM25 e `85.7%` vetorial) — e reforça precisão lexical quando há identificadores explícitos (`CL-4.2`, `AUD-2026-02`).
+- **Verificador determinístico de citações e fatos estritos:** valida tags `[chunk_id]`, pertinência ao contexto recuperado e aderência lexical/numérica (incluindo decimais PT-BR `1,5%` e milhares `3.000`), com 100% de citações válidas e 100% de bloqueio adversarial.
 - **Modo local determinístico vs provedores em nuvem:** roda offline em ~2 segundos para CI e avaliadores sem custo de API, mantendo adaptadores REST prontos para **Google Gemini**, **Vertex AI** e **Azure OpenAI** via `.env`.
 
 ## Quickstart
@@ -100,14 +110,14 @@ ruff check .
 pytest -v
 ```
 
-### 2. Executar o benchmark offline (ou regenerar os PDFs)
+### 2. Executar o benchmark offline (ou regenerar o corpus)
 
 ```bash
 python -m eval.benchmark
 # Ou via CLI:
 hybrid-rag-eval eval
 
-# Opcional: regenerar os 5 PDFs estilizados em data/corpus/
+# Opcional: regenerar os 12 documentos (8 PDFs + 2 MD + 2 TXT) em data/corpus/
 python scripts/generate_corpus_pdfs.py
 ```
 
@@ -115,7 +125,7 @@ python scripts/generate_corpus_pdfs.py
 
 ```bash
 hybrid-rag-eval ingest --corpus data/corpus --strategy section_aware --reset
-hybrid-rag-eval query "O que a CL-4.2 estabelece sobre juros e multa por atraso?" --mode hybrid
+hybrid-rag-eval query "Qual o teto diário para alimentação e hotel quando um colaborador viaja a trabalho?" --mode hybrid
 ```
 
 ### 4. Subir a API FastAPI (local ou Docker)
@@ -162,16 +172,16 @@ AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-4o-mini
 
 ```text
 hybrid-rag-eval/
-├── .github/workflows/ci.yml       # ruff + pytest + smoke check do benchmark
-├── data/corpus/                   # 5 PDFs corporativos estilizados em português
-├── scripts/generate_corpus_pdfs.py# gerador reproduzível dos PDFs via ReportLab
-├── eval/                          # dataset de 32 perguntas PT-BR + runner + relatórios
-├── src/hybrid_rag_eval/           # extrator PDF, chunking, SQLite FTS5/vetorial, RRF, provedores, verificador, API, CLI
-├── tests/                         # testes unitários e de integração (sem custo de API)
+├── .github/workflows/ci.yml        # ruff + pytest + smoke check do benchmark
+├── data/corpus/                    # 12 docs PT-BR heterogêneos (8 PDFs distintos + 2 MD + 2 TXT)
+├── scripts/generate_corpus_pdfs.py # gerador reproduzível do corpus multi-layout
+├── eval/                           # dataset de 40 perguntas PT-BR + runner + relatórios
+├── src/hybrid_rag_eval/            # extrator PDF/MD/TXT, chunking, SQLite FTS5/vetorial, RRF, provedores, verificador, API, CLI
+├── tests/                          # testes unitários e de integração (sem custo de API)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pyproject.toml
 ├── .env.example
-├── README.md                      # Português (principal)
-└── README.en.md                   # Versão espelho em inglês
+├── README.md                       # Português (principal)
+└── README.en.md                    # Versão espelho em inglês
 ```
