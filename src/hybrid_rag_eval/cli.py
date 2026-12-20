@@ -100,7 +100,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if result.citations:
                     print("Citations:")
                     for cit in result.citations:
-                        print(f"  - [{cit.chunk_id}] {cit.section_path}")
+                        page_tag = f" (p. {cit.page_start})" if cit.page_start else ""
+                        print(f"  - [{cit.chunk_id}] {cit.section_path}{page_tag}")
         finally:
             pipeline.close()
         return 0

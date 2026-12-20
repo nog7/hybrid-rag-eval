@@ -21,7 +21,7 @@ class Document(BaseModel):
 
 
 class Chunk(BaseModel):
-    """Indexed text segment with structural provenance."""
+    """Indexed text segment with structural and PDF page provenance."""
 
     chunk_id: str = Field(..., min_length=1)
     doc_id: str = Field(..., min_length=1)
@@ -30,6 +30,8 @@ class Chunk(BaseModel):
     text: str = Field(..., min_length=1)
     strategy: ChunkingStrategy
     order_index: int = Field(ge=0)
+    page_start: int | None = Field(default=None, ge=1)
+    page_end: int | None = Field(default=None, ge=1)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -76,6 +78,8 @@ class CitationDetail(BaseModel):
     doc_id: str
     doc_title: str
     section_path: str
+    page_start: int | None = None
+    page_end: int | None = None
     excerpt: str
 
 

@@ -5,11 +5,13 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from hybrid_rag_eval import __version__
 from hybrid_rag_eval.config import Settings
+from hybrid_rag_eval.corpus import load_pdf_bytes
 from hybrid_rag_eval.models import (
+    ChunkingStrategy,
     HealthResponse,
     IngestRequest,
     IngestResponse,
@@ -71,6 +73,30 @@ def create_app(
             documents_ingested=docs_ingested,
             chunks_indexed=chunks_indexed,
             strategy=payload.strategy,
+        )
+
+    @app.post("/ingest/pdf", response_model=IngestResponse)
+    async def ingest_pdf(
+        file: UploadFile = File(...),
+        strategy: ChunkingStrategy = Form(default="section_aware"),
+        reset: bool = Form(default=False),
+    ) -> IngestResponse:
+        filename = file.filename or "document.pdf"
+        if not filename.lower().endswith(".pdf"):
+            raise HTTPException(status_code=400, detail="Only .pdf uploads are supported.")
+        raw_bytes = await file.read()
+        if not raw_bytes:
+            raise HTTPException(status_code=400, detail="Uploaded PDF file is empty.")
+        document = load_pdf_bytes(raw_bytes, filename=filename)
+        docs_ingested, chunks_indexed = active_pipeline.ingest_documents(
+            [document],
+            strategy=strategy,
+            reset=reset,
+        )
+        return IngestResponse(
+            documents_ingested=docs_ingested,
+            chunks_indexed=chunks_indexed,
+            strategy=strategy,
         )
 
     @app.post("/query", response_model=QueryResult)

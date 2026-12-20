@@ -116,6 +116,8 @@ class RAGPipeline:
                 doc_id=retrieved_by_id[cid].doc_id,
                 doc_title=retrieved_by_id[cid].doc_title,
                 section_path=retrieved_by_id[cid].section_path,
+                page_start=retrieved_by_id[cid].page_start,
+                page_end=retrieved_by_id[cid].page_end,
                 excerpt=retrieved_by_id[cid].text[:240],
             )
             for cid in cited_ids_ordered
