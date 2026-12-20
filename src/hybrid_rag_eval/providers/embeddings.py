@@ -1,398 +1,29 @@
-"""Embedding providers: deterministic local semantic proxy + Gemini, Vertex AI, Azure OpenAI."""
+"""Provedores de embeddings: proxy semântico local determinístico + Gemini, Vertex AI e Azure."""
 
 from __future__ import annotations
 
 import hashlib
 import math
-import re
 from collections.abc import Sequence
 
 import httpx
 
 from hybrid_rag_eval.config import Settings
 from hybrid_rag_eval.retrieval import EmbeddingProvider
-
-_WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
-_OPAQUE_CODE_RE = re.compile(r"^[A-Z]{2,5}-[A-Z0-9.]+$")
-_STOPWORDS = frozenset(
-    {
-        "a",
-        "an",
-        "and",
-        "are",
-        "as",
-        "at",
-        "be",
-        "by",
-        "can",
-        "do",
-        "does",
-        "for",
-        "from",
-        "get",
-        "how",
-        "if",
-        "in",
-        "into",
-        "is",
-        "it",
-        "its",
-        "may",
-        "must",
-        "of",
-        "on",
-        "or",
-        "our",
-        "that",
-        "the",
-        "their",
-        "there",
-        "these",
-        "they",
-        "this",
-        "to",
-        "under",
-        "we",
-        "what",
-        "when",
-        "where",
-        "which",
-        "who",
-        "why",
-        "will",
-        "with",
-        "would",
-        "you",
-        "your",
-    }
+from hybrid_rag_eval.text_utils import (
+    OPAQUE_CODE_RE,
+    STOPWORDS,
+    TOKEN_RE,
+    WORD_TO_CONCEPTS,
+    stem_word,
+    strip_accents,
 )
-
-# Shared semantic concept axes for deterministic offline semantic retrieval.
-# Captures real synonymy/paraphrase relationships while intentionally NOT memorizing
-# opaque clause or error codes (which dense embeddings struggle with in practice).
-_CONCEPT_GROUPS: dict[str, tuple[str, ...]] = {
-    "concept_refund": (
-        "refund",
-        "reimbursement",
-        "money",
-        "back",
-        "prepaid",
-        "unhappy",
-        "return",
-        "duplicate",
-        "annual",
-        "monthly",
-        "cancel",
-        "cancelled",
-        "cancellation",
-    ),
-    "concept_downgrade": (
-        "downgrade",
-        "reduce",
-        "reduction",
-        "seat",
-        "seats",
-        "prorated",
-        "unused",
-        "balance",
-        "mid-term",
-        "credit",
-        "credits",
-    ),
-    "concept_payment_late": (
-        "payment",
-        "pay",
-        "payable",
-        "invoice",
-        "invoices",
-        "overdue",
-        "late",
-        "delinquency",
-        "interest",
-        "penalty",
-        "suspend",
-        "suspension",
-        "wire",
-        "ach",
-        "net",
-    ),
-    "concept_dispute_billing": (
-        "dispute",
-        "contest",
-        "contesting",
-        "wrong",
-        "incorrect",
-        "charge",
-        "line",
-        "finance",
-        "billing",
-    ),
-    "concept_tax": (
-        "tax",
-        "vat",
-        "exempt",
-        "exemption",
-        "certificate",
-        "resale",
-        "retroactive",
-        "sales",
-    ),
-    "concept_renewal_termination": (
-        "renew",
-        "renewal",
-        "auto-renewal",
-        "terminate",
-        "termination",
-        "exit",
-        "leave",
-        "stop",
-        "contract",
-        "notice",
-        "cure",
-        "breach",
-    ),
-    "concept_liability": (
-        "liability",
-        "cap",
-        "super-cap",
-        "damages",
-        "indemnity",
-        "negligence",
-        "confidentiality",
-        "fees",
-        "maximum",
-    ),
-    "concept_law_arbitration": (
-        "law",
-        "governing",
-        "jurisdiction",
-        "delaware",
-        "arbitration",
-        "negotiation",
-        "legal",
-        "court",
-        "sponsors",
-    ),
-    "concept_uptime_sla": (
-        "uptime",
-        "availability",
-        "sla",
-        "downtime",
-        "outage",
-        "maintenance",
-        "sunday",
-        "enterprise",
-        "growth",
-        "credit",
-        "percentage",
-    ),
-    "concept_incident_sev": (
-        "incident",
-        "outage",
-        "severity",
-        "critical",
-        "degraded",
-        "latency",
-        "commander",
-        "status",
-        "rca",
-        "root",
-        "cause",
-        "response",
-        "bridge",
-    ),
-    "concept_escalation_oncall": (
-        "escalate",
-        "escalation",
-        "on-call",
-        "pagerduty",
-        "acknowledge",
-        "unacknowledged",
-        "secondary",
-        "manager",
-        "vp",
-    ),
-    "concept_disaster_recovery": (
-        "disaster",
-        "recovery",
-        "rto",
-        "rpo",
-        "failover",
-        "backup",
-        "backups",
-        "snapshot",
-        "snapshots",
-        "restore",
-        "drill",
-        "regional",
-    ),
-    "concept_residency": (
-        "residency",
-        "region",
-        "regions",
-        "europe",
-        "eu",
-        "us",
-        "pin",
-        "pinning",
-        "location",
-        "transfer",
-        "sovereignty",
-        "hosted",
-    ),
-    "concept_breach_security": (
-        "breach",
-        "leak",
-        "compromise",
-        "unauthorized",
-        "personal",
-        "security",
-        "notify",
-        "notification",
-        "sirt",
-        "disclosure",
-        "hours",
-    ),
-    "concept_subprocessor": (
-        "subprocessor",
-        "subprocessors",
-        "vendor",
-        "vendors",
-        "third-party",
-        "object",
-        "objection",
-        "onboard",
-        "onboarding",
-    ),
-    "concept_encryption_keys": (
-        "encrypt",
-        "encryption",
-        "tls",
-        "aes",
-        "cmek",
-        "kms",
-        "vault",
-        "key",
-        "keys",
-        "rotation",
-        "rotate",
-        "cryptographic",
-    ),
-    "concept_retention_deletion": (
-        "retention",
-        "delete",
-        "deletion",
-        "purge",
-        "purged",
-        "erase",
-        "export",
-        "offboarding",
-        "leaving",
-        "backups",
-    ),
-    "concept_api_limits": (
-        "batch",
-        "payload",
-        "limit",
-        "limits",
-        "size",
-        "throughput",
-        "megabytes",
-        "mb",
-        "upload",
-        "ingest",
-        "ingestion",
-        "characters",
-    ),
-    "concept_rate_limit": (
-        "rate",
-        "quota",
-        "throttled",
-        "throttling",
-        "429",
-        "retry",
-        "backoff",
-        "jitter",
-        "requests",
-        "minute",
-    ),
-    "concept_idempotency": (
-        "idempotency",
-        "idempotent",
-        "conflict",
-        "409",
-        "duplicate",
-        "header",
-        "uuid",
-        "hash",
-    ),
-    "concept_vector_timeout": (
-        "timeout",
-        "504",
-        "deadline",
-        "fallback",
-        "degraded",
-        "vector",
-        "bm25",
-        "lexical",
-        "slow",
-    ),
-    "concept_citation_guard": (
-        "citation",
-        "citations",
-        "hallucinated",
-        "fabricated",
-        "invalid",
-        "chunk",
-        "grounding",
-        "abstention",
-        "bracketed",
-    ),
-    "concept_access_users": (
-        "authorized",
-        "users",
-        "contractor",
-        "contractors",
-        "audit",
-        "provisioning",
-        "administrator",
-        "license",
-        "internal",
-    ),
-}
-
-_WORD_TO_CONCEPTS: dict[str, list[str]] = {}
-for _concept, _terms in _CONCEPT_GROUPS.items():
-    for _term in _terms:
-        _WORD_TO_CONCEPTS.setdefault(_term, []).append(_concept)
-
-
-def _stem(word: str) -> str:
-    """Lightweight suffix stemmer for English business prose."""
-    w = word.lower()
-    suffixes = (
-        "ations",
-        "ation",
-        "ments",
-        "ment",
-        "ings",
-        "ing",
-        "ies",
-        "ied",
-        "ed",
-        "es",
-        "s",
-    )
-    for suffix in suffixes:
-        if len(w) > len(suffix) + 3 and w.endswith(suffix):
-            return w[: -len(suffix)]
-    return w
 
 
 class LocalSemanticEmbedder:
     """Deterministic, zero-dependency semantic proxy embedder for offline CI & evals.
 
-    Combines semantic concept projections, stemmed word hashes, and character n-grams
+    Combines PT-BR/EN semantic concept projections, stemmed word hashes, and character n-grams
     while down-weighting opaque clause/error IDs to reflect real dense-retriever behavior.
     """
 
@@ -409,34 +40,34 @@ class LocalSemanticEmbedder:
 
     def _embed(self, text: str) -> list[float]:
         vec = [0.0] * self.dims
-        raw_tokens = _WORD_RE.findall(text)
+        raw_tokens = TOKEN_RE.findall(text)
 
         for raw in raw_tokens:
             # Dense embeddings struggle with opaque alphanumeric identifiers like CL-4.2 / ERR-4092.
-            if _OPAQUE_CODE_RE.match(raw):
-                self._add_feature(vec, f"code:{raw.lower()}", weight=0.12)
+            if OPAQUE_CODE_RE.match(raw):
+                self._add_feature(vec, f"code:{raw.lower()}", weight=0.10)
                 continue
 
-            lower = raw.lower()
-            if lower in _STOPWORDS or len(lower) < 2:
+            folded = strip_accents(raw.lower())
+            if folded in STOPWORDS or len(folded) < 2:
                 continue
 
             # Concept projection (strongest semantic signal for paraphrased queries)
-            concepts = _WORD_TO_CONCEPTS.get(lower, [])
+            stemmed = stem_word(folded)
+            concepts = WORD_TO_CONCEPTS.get(folded, [])
             if not concepts:
-                concepts = _WORD_TO_CONCEPTS.get(_stem(lower), [])
+                concepts = WORD_TO_CONCEPTS.get(stemmed, [])
             for concept in concepts:
-                self._add_feature(vec, concept, weight=2.4)
+                self._add_feature(vec, concept, weight=2.5)
 
             # Stemmed lexical component
-            stemmed = _stem(lower)
             self._add_feature(vec, f"stem:{stemmed}", weight=1.0)
 
             # Character 4-grams for morphological similarity
-            if len(lower) >= 4:
-                padded = f"^{lower}$"
+            if len(folded) >= 4:
+                padded = f"^{folded}$"
                 for i in range(len(padded) - 3):
-                    self._add_feature(vec, f"ng:{padded[i : i + 4]}", weight=0.25)
+                    self._add_feature(vec, f"ng:{padded[i : i + 4]}", weight=0.22)
 
         norm = math.sqrt(sum(v * v for v in vec))
         if norm > 0.0:

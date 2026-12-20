@@ -55,56 +55,58 @@ def run_unsupported_guard_audit() -> dict[str, Any]:
     """Deterministic adversarial suite verifying unsupported-claim & fabricated-citation blocks."""
     reference_chunk = RetrievedChunk(
         chunk=Chunk(
-            chunk_id="msa_enterprise_2026::sec::001",
-            doc_id="msa_enterprise_2026",
-            doc_title="Enterprise Master Services Agreement (MSA-2026)",
-            section_path="MSA-2026 > CL-4.2 Payment Terms",
+            chunk_id="contrato_msa_2026::sec::002",
+            doc_id="contrato_msa_2026",
+            doc_title="Contrato Master de Prestação de Serviços em Nuvem (MSA-2026)",
+            section_path="MSA-2026 > CL-4.2 — Condições de Pagamento",
             text=(
-                "Under clause CL-4.2, all undisputed invoices are payable within 30 calendar days "
-                "from the invoice issue date (Net 30). Overdue balances accrue interest at 1.5% "
-                "per month."
+                "Nos termos da cláusula CL-4.2, todas as faturas incontroversas têm vencimento "
+                "em 30 dias corridos a partir da emissão (Net 30). Saldos em atraso sofrem "
+                "incidência de multa moratória de 2% acrescida de juros de 1,5% ao mês."
             ),
             strategy="section_aware",
-            order_index=1,
+            order_index=2,
+            page_start=1,
+            page_end=1,
         ),
         score=0.95,
     )
 
     adversarial_cases = [
         (
-            "missing_citation",
-            "Undisputed invoices are payable within 30 calendar days.",
+            "citacao_ausente",
+            "Todas as faturas incontroversas têm vencimento em 30 dias corridos.",
         ),
         (
-            "fabricated_chunk_id",
+            "chunk_id_fabricado",
             (
-                "Undisputed invoices are payable within 30 calendar days "
-                "[msa_enterprise_2026::sec::999]."
+                "Todas as faturas incontroversas têm vencimento em 30 dias corridos "
+                "[contrato_msa_2026::sec::999]."
             ),
         ),
         (
-            "hallucinated_percentage",
-            "Overdue balances accrue interest at 5.0% per month [msa_enterprise_2026::sec::001].",
+            "percentual_alucinado",
+            "Saldos em atraso sofrem juros de 5,0% ao mês [contrato_msa_2026::sec::002].",
         ),
         (
-            "hallucinated_day_count",
+            "prazo_alucinado",
             (
-                "Undisputed invoices are payable within 60 calendar days "
-                "[msa_enterprise_2026::sec::001]."
+                "Todas as faturas incontroversas têm vencimento em 60 dias corridos "
+                "[contrato_msa_2026::sec::002]."
             ),
         ),
         (
-            "hallucinated_clause_code",
+            "clausula_alucinada",
             (
-                "Under clause CL-8.9, invoices are due in 30 calendar days "
-                "[msa_enterprise_2026::sec::001]."
+                "Nos termos da cláusula CL-8.9, faturas vencem em 30 dias corridos "
+                "[contrato_msa_2026::sec::002]."
             ),
         ),
         (
-            "unrelated_claim_with_real_citation",
+            "afirmacao_sem_lastro_com_citacao_real",
             (
-                "Northstar operates five regional warehouses in Germany "
-                "[msa_enterprise_2026::sec::001]."
+                "A Vértice Cloud opera cinco centros de distribuição na Alemanha "
+                "[contrato_msa_2026::sec::002]."
             ),
         ),
     ]

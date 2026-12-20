@@ -1,64 +1,16 @@
-"""SQLite storage layer combining FTS5 BM25 lexical search and dense vector cosine search."""
+"""Camada de armazenamento SQLite combinando FTS5 BM25 (com remoção de acentos) e vetores."""
 
 from __future__ import annotations
 
 import json
 import math
-import re
 import sqlite3
 from array import array
 from collections.abc import Sequence
 from pathlib import Path
 
 from hybrid_rag_eval.models import Chunk, Document, RetrievedChunk
-
-# Preserve alphanumeric codes with hyphens, dots, and underscores (e.g., CL-4.2, ERR-4092, 99.95%)
-_QUERY_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
-_STOPWORDS = frozenset(
-    {
-        "a",
-        "an",
-        "and",
-        "are",
-        "as",
-        "at",
-        "be",
-        "by",
-        "can",
-        "do",
-        "does",
-        "for",
-        "from",
-        "how",
-        "if",
-        "in",
-        "into",
-        "is",
-        "it",
-        "its",
-        "of",
-        "on",
-        "or",
-        "that",
-        "the",
-        "their",
-        "there",
-        "these",
-        "they",
-        "this",
-        "to",
-        "under",
-        "what",
-        "when",
-        "where",
-        "which",
-        "who",
-        "why",
-        "will",
-        "with",
-        "would",
-    }
-)
+from hybrid_rag_eval.text_utils import STOPWORDS, TOKEN_RE, strip_accents
 
 
 class SQLiteHybridStore:
@@ -91,6 +43,8 @@ class SQLiteHybridStore:
                     text TEXT NOT NULL,
                     strategy TEXT NOT NULL,
                     order_index INTEGER NOT NULL,
+                    page_start INTEGER,
+                    page_end INTEGER,
                     metadata_json TEXT NOT NULL
                 );
 
@@ -99,7 +53,7 @@ class SQLiteHybridStore:
                     doc_title,
                     section_path,
                     text,
-                    tokenize="unicode61 tokenchars '-._'"
+                    tokenize="unicode61 remove_diacritics 2 tokenchars '-._'"
                 );
 
                 CREATE TABLE IF NOT EXISTS chunk_embeddings (
@@ -166,9 +120,9 @@ class SQLiteHybridStore:
                     """
                     INSERT INTO chunks (
                         chunk_id, doc_id, doc_title, section_path, text,
-                        strategy, order_index, metadata_json
+                        strategy, order_index, page_start, page_end, metadata_json
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         chunk.chunk_id,
@@ -178,6 +132,8 @@ class SQLiteHybridStore:
                         chunk.text,
                         chunk.strategy,
                         chunk.order_index,
+                        chunk.page_start,
+                        chunk.page_end,
                         json.dumps(chunk.metadata),
                     ),
                 )
@@ -215,6 +171,8 @@ class SQLiteHybridStore:
                 c.text,
                 c.strategy,
                 c.order_index,
+                c.page_start,
+                c.page_end,
                 c.metadata_json,
                 bm25(chunks_fts, 0.0, 0.4, 1.8, 1.0) AS raw_bm25
             FROM chunks_fts
@@ -228,7 +186,6 @@ class SQLiteHybridStore:
 
         results: list[RetrievedChunk] = []
         for rank, row in enumerate(rows, start=1):
-            # SQLite FTS5 bm25() returns negative scores (more negative = stronger match).
             bm25_score = max(0.0, -float(row["raw_bm25"]))
             results.append(
                 RetrievedChunk(
@@ -258,6 +215,8 @@ class SQLiteHybridStore:
                 c.text,
                 c.strategy,
                 c.order_index,
+                c.page_start,
+                c.page_end,
                 c.metadata_json,
                 e.vector_blob
             FROM chunk_embeddings e
@@ -296,17 +255,17 @@ class SQLiteHybridStore:
 
 def build_fts5_query(query: str) -> str:
     """Convert raw user query into a safe FTS5 OR query preserving exact codes."""
-    raw_tokens = _QUERY_TOKEN_RE.findall(query)
+    raw_tokens = TOKEN_RE.findall(query)
     filtered: list[str] = []
     seen: set[str] = set()
     for token in raw_tokens:
-        lower = token.lower()
-        if lower in _STOPWORDS and "-" not in token and "." not in token:
+        folded = strip_accents(token.lower())
+        if folded in STOPWORDS and "-" not in token and "." not in token:
             continue
-        if len(lower) < 2 and not lower.isdigit():
+        if len(folded) < 2 and not folded.isdigit():
             continue
-        if lower not in seen:
-            seen.add(lower)
+        if folded not in seen:
+            seen.add(folded)
             filtered.append(token)
 
     if not filtered:
@@ -325,6 +284,8 @@ def _row_to_chunk(row: sqlite3.Row) -> Chunk:
         text=row["text"],
         strategy=row["strategy"],
         order_index=int(row["order_index"]),
+        page_start=int(row["page_start"]) if row["page_start"] is not None else None,
+        page_end=int(row["page_end"]) if row["page_end"] is not None else None,
         metadata=json.loads(row["metadata_json"]),
     )
 

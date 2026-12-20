@@ -31,8 +31,20 @@ def test_fastapi_ingest_query_and_health() -> None:
         assert health_before.json()["chunks_indexed"] == 0
 
         # Querying empty index returns 400
-        empty_query = client.post("/query", json={"question": "What does CL-4.2 say?"})
+        empty_query = client.post("/query", json={"question": "O que determina a CL-4.2?"})
         assert empty_query.status_code == 400
+
+        # Upload a real PDF via POST /ingest/pdf
+        pdf_path = CORPUS_DIR / "contrato_msa_2026.pdf"
+        with pdf_path.open("rb") as fh:
+            pdf_resp = client.post(
+                "/ingest/pdf",
+                files={"file": (pdf_path.name, fh, "application/pdf")},
+                data={"strategy": "section_aware", "reset": "true"},
+            )
+        assert pdf_resp.status_code == 200
+        assert pdf_resp.json()["documents_ingested"] == 1
+        assert pdf_resp.json()["chunks_indexed"] >= 5
 
         docs = [d.model_dump() for d in load_corpus_dir(CORPUS_DIR)]
         ingest_resp = client.post(
@@ -44,22 +56,29 @@ def test_fastapi_ingest_query_and_health() -> None:
         assert body["documents_ingested"] == 5
         assert body["chunks_indexed"] >= 20
 
-        # Grounded hybrid query
+        # Grounded hybrid query in Portuguese with PDF page citation
         q_resp = client.post(
             "/query",
-            json={"question": "What does CL-4.2 specify about late fees?", "mode": "hybrid"},
+            json={
+                "question": "O que a CL-4.2 estabelece sobre juros e multa por atraso?",
+                "mode": "hybrid",
+            },
         )
         assert q_resp.status_code == 200
         q_data = q_resp.json()
         assert q_data["abstained"] is False
         assert q_data["verification"]["passed"] is True
         assert q_data["citations"]
-        assert "1.5%" in q_data["answer"]
+        assert q_data["citations"][0]["page_start"] == 1
+        assert "1,5%" in q_data["answer"]
 
         # Unanswerable query abstains cleanly
         unans_resp = client.post(
             "/query",
-            json={"question": "What does clause CL-99.8 say about crypto?", "mode": "hybrid"},
+            json={
+                "question": "O que diz a cláusula CL-99.8 sobre pagamentos em criptomoedas?",
+                "mode": "hybrid",
+            },
         )
         assert unans_resp.status_code == 200
         assert unans_resp.json()["abstained"] is True
@@ -87,7 +106,7 @@ def test_cli_ingest_and_query(tmp_path: Path, capsys: object) -> None:
     rc_query = cli_main(
         [
             "query",
-            "How do you fix ERR-4092?",
+            "Como corrigir o erro ERR-4092?",
             "--mode",
             "hybrid",
             "--db",

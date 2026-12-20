@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     rag_vector_weight: float = Field(default=1.0, gt=0.0)
     rag_fixed_chunk_size: int = Field(default=420, ge=100, le=4000)
     rag_fixed_chunk_overlap: int = Field(default=60, ge=0, le=1000)
-    rag_section_max_chars: int = Field(default=900, ge=200, le=4000)
+    rag_section_max_chars: int = Field(default=1400, ge=200, le=5000)
 
     # Provider selection
     embedding_provider: Literal["local", "gemini", "vertex_ai", "azure_openai"] = Field(

@@ -1,4 +1,4 @@
-"""Deterministic sentence-level citation and grounding verifier."""
+"""Verificador determinístico de citações por frase e lastro factual (PT-BR / EN)."""
 
 from __future__ import annotations
 
@@ -10,15 +10,16 @@ from hybrid_rag_eval.models import (
     RetrievedChunk,
     SentenceCitationCheck,
 )
-from hybrid_rag_eval.providers.embeddings import _STOPWORDS, _stem
+from hybrid_rag_eval.text_utils import STOPWORDS, TOKEN_RE, stem_word, strip_accents
 
-ABSTENTION_MARKER = "INSUFFICIENT_EVIDENCE"
+ABSTENTION_MARKERS = ("EVIDENCIA_INSUFICIENTE", "INSUFFICIENT_EVIDENCE")
 
 _CITATION_RE = re.compile(r"\[([^\[\]\s]+)\]")
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
-_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
-# Numbers, percentages, and explicit codes that must be preserved verbatim when asserted.
-_STRICT_FACT_RE = re.compile(r"\b(?:[A-Z]{2,5}-[A-Z0-9.]+|\d+(?:[.,]\d+)?%?)\b")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9\"'(])")
+# Numbers, percentages (PT comma or EN dot), and explicit clause/error codes.
+_STRICT_FACT_RE = re.compile(
+    r"\b(?:[A-Z]{2,5}-[A-Z0-9]+(?:[.-][A-Z0-9]+)*|\d+(?:[.,]\d+)?%?)\b"
+)
 
 
 def verify_citations(
@@ -37,7 +38,8 @@ def verify_citations(
             unsupported_sentences=["<empty answer>"],
         )
 
-    if cleaned_answer.upper().startswith(ABSTENTION_MARKER):
+    folded_upper = strip_accents(cleaned_answer).upper()
+    if any(folded_upper.startswith(marker) for marker in ABSTENTION_MARKERS):
         return CitationVerification(
             passed=True,
             abstained=True,
@@ -124,7 +126,6 @@ def compute_sentence_support(sentence: str, evidence_text: str) -> float:
     overlap = len(claim_tokens & evidence_tokens)
     base_recall = overlap / len(claim_tokens)
 
-    # Guard against numerical / code hallucinations (e.g., asserting "90 days" when text says "30").
     claim_facts = {m.lower() for m in _STRICT_FACT_RE.findall(claim)}
     if claim_facts:
         evidence_lower = evidence_text.lower()
@@ -135,7 +136,6 @@ def compute_sentence_support(sentence: str, evidence_text: str) -> float:
             if fact not in evidence_facts and fact not in evidence_lower
         ]
         if missing_facts:
-            # Penalize heavily when explicit numbers or clause codes are not in the cited chunk.
             fact_ratio = (len(claim_facts) - len(missing_facts)) / len(claim_facts)
             return base_recall * fact_ratio * 0.25
 
@@ -144,9 +144,9 @@ def compute_sentence_support(sentence: str, evidence_text: str) -> float:
 
 def _extract_normalized_tokens(text: str) -> set[str]:
     result: set[str] = set()
-    for token in _TOKEN_RE.findall(text):
-        lower = token.lower()
-        if lower in _STOPWORDS or len(lower) < 2:
+    for token in TOKEN_RE.findall(text):
+        folded = strip_accents(token.lower())
+        if folded in STOPWORDS or len(folded) < 2:
             continue
-        result.add(_stem(lower))
+        result.add(stem_word(folded))
     return result

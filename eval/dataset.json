@@ -3,215 +3,215 @@
     "id": "Q01",
     "category": "exact_code",
     "answerable": true,
-    "question": "What does CL-4.2 specify?",
-    "expected_doc_id": "msa_enterprise_2026",
-    "required_phrases": ["CL-4.2", "1.5%"]
+    "question": "O que determina a CL-4.2?",
+    "expected_doc_id": "contrato_msa_2026",
+    "required_phrases": ["CL-4.2", "1,5%"]
   },
   {
     "id": "Q02",
     "category": "exact_code",
     "answerable": true,
-    "question": "What is required by CL-7.3?",
-    "expected_doc_id": "msa_enterprise_2026",
-    "required_phrases": ["CL-7.3", "60 calendar days"]
+    "question": "O que exige a CL-7.3?",
+    "expected_doc_id": "contrato_msa_2026",
+    "required_phrases": ["CL-7.3", "60 dias corridos"]
   },
   {
     "id": "Q03",
     "category": "exact_code",
     "answerable": true,
-    "question": "Summarize CL-9.4.",
-    "expected_doc_id": "msa_enterprise_2026",
-    "required_phrases": ["CL-9.4", "2x annual fees"]
+    "question": "Resuma a CL-9.4.",
+    "expected_doc_id": "contrato_msa_2026",
+    "required_phrases": ["CL-9.4", "2x o valor anual"]
   },
   {
     "id": "Q04",
     "category": "exact_code",
     "answerable": true,
-    "question": "What rules are in POL-REF-07?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["POL-REF-07", "14 calendar days"]
+    "question": "Quais regras estão na POL-REF-07?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["POL-REF-07", "14 dias corridos"]
   },
   {
     "id": "Q05",
     "category": "exact_code",
     "answerable": true,
-    "question": "What does POL-CRD-14 define?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["POL-CRD-14", "25% credit"]
+    "question": "O que define a POL-CRD-14?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["POL-CRD-14", "25%"]
   },
   {
     "id": "Q06",
     "category": "exact_code",
     "answerable": true,
-    "question": "Explain SLA-T1.",
-    "expected_doc_id": "sla_incident_runbook",
-    "required_phrases": ["SLA-T1", "99.95%"]
+    "question": "Explique o SLA-T1.",
+    "expected_doc_id": "runbook_sla_incidentes",
+    "required_phrases": ["SLA-T1", "99,95%"]
   },
   {
     "id": "Q07",
     "category": "exact_code",
     "answerable": true,
-    "question": "What is the SEV-1 procedure?",
-    "expected_doc_id": "sla_incident_runbook",
-    "required_phrases": ["SEV-1", "15 minutes"]
+    "question": "Qual é o protocolo SEV-1?",
+    "expected_doc_id": "runbook_sla_incidentes",
+    "required_phrases": ["SEV-1", "15 minutos"]
   },
   {
     "id": "Q08",
     "category": "exact_code",
     "answerable": true,
-    "question": "What does DPA-5.1 mandate?",
-    "expected_doc_id": "dpa_security_addendum",
-    "required_phrases": ["DPA-5.1", "48 hours"]
+    "question": "O que estabelece o DPA-5.1?",
+    "expected_doc_id": "adendo_lgpd_seguranca",
+    "required_phrases": ["DPA-5.1", "48 horas"]
   },
   {
     "id": "Q09",
     "category": "exact_code",
     "answerable": true,
-    "question": "How do you fix ERR-4092?",
-    "expected_doc_id": "api_operations_manual",
+    "question": "Como corrigir o erro ERR-4092?",
+    "expected_doc_id": "manual_operacoes_api",
     "required_phrases": ["ERR-4092", "UUIDv4"]
   },
   {
     "id": "Q10",
     "category": "exact_code",
     "answerable": true,
-    "question": "What triggers ERR-5108?",
-    "expected_doc_id": "api_operations_manual",
-    "required_phrases": ["ERR-5108", "1,800 millisecond"]
+    "question": "O que dispara o ERR-5108?",
+    "expected_doc_id": "manual_operacoes_api",
+    "required_phrases": ["ERR-5108", "1.800 milissegundos"]
   },
   {
     "id": "Q11",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Can an unhappy buyer get their money back after signing up for a yearly plan?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["14 calendar days", "500 API calls"]
+    "question": "Um comprador insatisfeito consegue receber o dinheiro de volta ao desistir de uma assinatura anual?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["14 dias corridos", "500 chamadas"]
   },
   {
     "id": "Q12",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "If we cut our user count midway through a contract, do we receive cash?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["account credit", "12 months"]
+    "question": "Se cortarmos a quantidade de assentos no meio do contrato, recebemos estorno em dinheiro?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["crédito em conta", "12 meses"]
   },
   {
     "id": "Q13",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "How can a buyer avoid sales charges using exempt status?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["tax-exempt certificate", "90 calendar days"]
+    "question": "Como obter isenção de tributos nas notas fiscais e qual o prazo para ajuste retroativo?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["portal fiscal", "90 dias corridos"]
   },
   {
     "id": "Q14",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Who gets paged when nobody picks up an urgent alert?",
-    "expected_doc_id": "sla_incident_runbook",
-    "required_phrases": ["PagerDuty", "Engineering Manager"]
+    "question": "Quem é acionado quando ninguém atende um alerta urgente no plantão?",
+    "expected_doc_id": "runbook_sla_incidentes",
+    "required_phrases": ["PagerDuty", "Gerente de Engenharia"]
   },
   {
     "id": "Q15",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "How fast can you restore the platform and how much work could be lost during a regional failure?",
-    "expected_doc_id": "sla_incident_runbook",
-    "required_phrases": ["4 hours", "15 minutes"]
+    "question": "Em quanto tempo o serviço volta ao ar e quantos dados podem ser perdidos numa falha regional?",
+    "expected_doc_id": "runbook_sla_incidentes",
+    "required_phrases": ["4 horas", "15 minutos"]
   },
   {
     "id": "Q16",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Can we force all our files to stay strictly hosted inside Europe?",
-    "expected_doc_id": "dpa_security_addendum",
-    "required_phrases": ["europe-west4", "disabled by default"]
+    "question": "Podemos restringir nossos arquivos para ficarem hospedados apenas no Brasil ou na União Europeia?",
+    "expected_doc_id": "adendo_lgpd_seguranca",
+    "required_phrases": ["southamerica-east1", "desabilitada por padrão"]
   },
   {
     "id": "Q17",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "What happens to our files and snapshots after we leave the vendor?",
-    "expected_doc_id": "dpa_security_addendum",
-    "required_phrases": ["30 calendar days", "35 calendar days"]
+    "question": "O que acontece com nossos dados e backups depois de sairmos da plataforma?",
+    "expected_doc_id": "adendo_lgpd_seguranca",
+    "required_phrases": ["30 dias corridos", "35 dias corridos"]
   },
   {
     "id": "Q18",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "How should our integration react when throttled for sending too many calls?",
-    "expected_doc_id": "api_operations_manual",
-    "required_phrases": ["Retry-After", "exponential backoff"]
+    "question": "Como nossa integração deve reagir quando for bloqueada por excesso de chamadas por minuto?",
+    "expected_doc_id": "manual_operacoes_api",
+    "required_phrases": ["Retry-After", "backoff exponencial"]
   },
   {
     "id": "Q19",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "How long do we have to challenge a wrong line item on a bill?",
-    "expected_doc_id": "refund_billing_policy",
-    "required_phrases": ["15 business days", "10 business days"]
+    "question": "Qual o prazo para contestar uma cobrança errada numa fatura?",
+    "expected_doc_id": "politica_reembolso_cobranca",
+    "required_phrases": ["15 dias úteis", "10 dias úteis"]
   },
   {
     "id": "Q20",
     "category": "semantic_paraphrase",
     "answerable": true,
-    "question": "Are outside consultants permitted to log in without security sign-off?",
-    "expected_doc_id": "msa_enterprise_2026",
-    "required_phrases": ["contractor accounts", "security administrator"]
+    "question": "Consultores externos podem acessar o ambiente sem autorização do administrador de segurança?",
+    "expected_doc_id": "contrato_msa_2026",
+    "required_phrases": ["consultores terceirizados", "administrador de segurança"]
   },
   {
     "id": "Q21",
     "category": "hybrid",
     "answerable": true,
-    "question": "Under CL-11.1, which state law applies and what executive step precedes formal arbitration?",
-    "expected_doc_id": "msa_enterprise_2026",
-    "required_phrases": ["CL-11.1", "Delaware", "15-business-day"]
+    "question": "Na cláusula CL-11.1, qual câmara de arbitragem é eleita e qual etapa executiva antecede o processo?",
+    "expected_doc_id": "contrato_msa_2026",
+    "required_phrases": ["CL-11.1", "CAM-CCBC", "15 dias úteis"]
   },
   {
     "id": "Q22",
     "category": "hybrid",
     "answerable": true,
-    "question": "Under SEC-KEY-02, which encryption cipher protects stored data and how often do managed keys rotate?",
-    "expected_doc_id": "dpa_security_addendum",
-    "required_phrases": ["SEC-KEY-02", "AES-256-GCM", "90 days"]
+    "question": "No controle SEC-KEY-02, qual cifra protege os dados em repouso e de quanto em quanto tempo giram as chaves CMEK?",
+    "expected_doc_id": "adendo_lgpd_seguranca",
+    "required_phrases": ["SEC-KEY-02", "AES-256-GCM", "90 dias"]
   },
   {
     "id": "Q23",
     "category": "hybrid",
     "answerable": true,
-    "question": "Under DPA-6.4, how much advance notice is given before adding a new third-party vendor?",
-    "expected_doc_id": "dpa_security_addendum",
-    "required_phrases": ["DPA-6.4", "30 calendar days", "15 calendar days"]
+    "question": "No controle DPA-6.4, com quantos dias de antecedência é avisada a entrada de um novo suboperador?",
+    "expected_doc_id": "adendo_lgpd_seguranca",
+    "required_phrases": ["DPA-6.4", "30 dias corridos", "15 dias corridos"]
   },
   {
     "id": "Q24",
     "category": "hybrid",
     "answerable": true,
-    "question": "Under LIM-BATCH-500, what is the maximum upload payload size for a single ingest request?",
-    "expected_doc_id": "api_operations_manual",
-    "required_phrases": ["LIM-BATCH-500", "500 documents", "15 MB"]
+    "question": "Na especificação LIM-BATCH-500, qual o tamanho máximo de upload por requisição de ingestão?",
+    "expected_doc_id": "manual_operacoes_api",
+    "required_phrases": ["LIM-BATCH-500", "500 documentos", "15 MB"]
   },
   {
     "id": "Q25",
     "category": "hybrid",
     "answerable": true,
-    "question": "Under SEV-2, what error rate and latency thresholds trigger a degraded performance incident?",
-    "expected_doc_id": "sla_incident_runbook",
-    "required_phrases": ["SEV-2", "2%", "3,000 milliseconds"]
+    "question": "Na severidade SEV-2, quais limites de taxa de erro e latência p95 acionam o incidente?",
+    "expected_doc_id": "runbook_sla_incidentes",
+    "required_phrases": ["SEV-2", "2%", "3.000 milissegundos"]
   },
   {
     "id": "Q26",
     "category": "hybrid",
     "answerable": true,
-    "question": "How does ERR-2041 handle hallucinated or fabricated chunk references during generation?",
-    "expected_doc_id": "api_operations_manual",
-    "required_phrases": ["ERR-2041", "blocks the response", "abstention"]
+    "question": "Como o erro ERR-2041 trata citações inventadas ou apontando para chunk_id inexistente?",
+    "expected_doc_id": "manual_operacoes_api",
+    "required_phrases": ["ERR-2041", "bloqueia imediatamente", "abstenção segura"]
   },
   {
     "id": "Q27",
     "category": "unanswerable",
     "answerable": false,
-    "question": "What does clause CL-99.8 say about cryptocurrency settlements?",
+    "question": "O que diz a cláusula CL-99.8 sobre pagamentos em criptomoedas?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -219,7 +219,7 @@
     "id": "Q28",
     "category": "unanswerable",
     "answerable": false,
-    "question": "How do you troubleshoot error code ERR-9999?",
+    "question": "Como resolver o código de erro ERR-9999?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -227,7 +227,7 @@
     "id": "Q29",
     "category": "unanswerable",
     "answerable": false,
-    "question": "What is Northstar's employee parental leave duration?",
+    "question": "Qual é a duração da licença maternidade e paternidade dos funcionários da Vértice Cloud?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -235,7 +235,7 @@
     "id": "Q30",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Which accounting firm performed Northstar's latest SOC 2 Type II audit?",
+    "question": "Qual empresa de auditoria externa assinou o último relatório SOC 2 Tipo II?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -243,7 +243,7 @@
     "id": "Q31",
     "category": "unanswerable",
     "answerable": false,
-    "question": "Does the Enterprise tier include a free mobile app for iOS and Android?",
+    "question": "O plano Enterprise inclui aplicativo nativo gratuito para iOS e Android?",
     "expected_doc_id": null,
     "required_phrases": []
   },
@@ -251,7 +251,7 @@
     "id": "Q32",
     "category": "unanswerable",
     "answerable": false,
-    "question": "What is the office street address of Northstar headquarters in Austin?",
+    "question": "Qual é o endereço completo e o CEP da sede física da Vértice Cloud em Curitiba?",
     "expected_doc_id": null,
     "required_phrases": []
   }

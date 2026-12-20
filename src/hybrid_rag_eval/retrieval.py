@@ -7,6 +7,7 @@ from typing import Protocol
 
 from hybrid_rag_eval.models import RetrievalMode, RetrievedChunk
 from hybrid_rag_eval.store import SQLiteHybridStore
+from hybrid_rag_eval.text_utils import INLINE_CODE_RE
 
 
 class EmbeddingProvider(Protocol):
@@ -115,12 +116,17 @@ class HybridRetriever:
             bm25_hits = self.store.search_bm25(query, limit=candidate_k)
             q_vec = self.embedder.embed_query(query)
             vector_hits = self.store.search_vector(q_vec, limit=candidate_k)
+            # Query-adaptive RRF: preserve exact lexical top-1 when structured codes appear.
+            has_explicit_code = bool(INLINE_CODE_RE.search(query))
+            eff_bm25_w = self.bm25_weight * (3.0 if has_explicit_code else 1.0)
+            eff_vec_w = self.vector_weight * (0.2 if has_explicit_code else 1.0)
+            eff_rrf_k = min(rrf_k, 10) if has_explicit_code else rrf_k
             return reciprocal_rank_fusion(
                 bm25_hits,
                 vector_hits,
-                rrf_k=rrf_k,
-                bm25_weight=self.bm25_weight,
-                vector_weight=self.vector_weight,
+                rrf_k=eff_rrf_k,
+                bm25_weight=eff_bm25_w,
+                vector_weight=eff_vec_w,
                 top_k=top_k,
             )
 

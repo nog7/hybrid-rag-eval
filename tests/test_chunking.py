@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from hybrid_rag_eval.chunking import chunk_document, chunk_fixed_size, chunk_section_aware
+from hybrid_rag_eval.corpus import load_pdf_file
 from hybrid_rag_eval.models import Document
+
+CORPUS_DIR = Path(__file__).resolve().parents[1] / "data" / "corpus"
 
 SAMPLE_MD = """# Enterprise Policy
 
@@ -68,3 +73,20 @@ def test_chunk_document_dispatch() -> None:
     fix = chunk_document(doc, strategy="fixed_size", fixed_chunk_size=140, fixed_chunk_overlap=20)
     assert sec[0].strategy == "section_aware"
     assert fix[0].strategy == "fixed_size"
+
+
+def test_pdf_section_aware_extracts_clauses_and_page_numbers() -> None:
+    pdf_doc = load_pdf_file(CORPUS_DIR / "contrato_msa_2026.pdf")
+    assert pdf_doc.metadata["format"] == "pdf"
+    assert pdf_doc.metadata["page_count"] == 2
+
+    chunks = chunk_section_aware(pdf_doc)
+    codes = [c.metadata.get("section_code") for c in chunks if c.metadata.get("section_code")]
+    assert {"CL-2.1", "CL-4.2", "CL-7.3", "CL-9.4", "CL-11.1"}.issubset(set(codes))
+
+    cl_4_2 = next(c for c in chunks if c.metadata.get("section_code") == "CL-4.2")
+    cl_11_1 = next(c for c in chunks if c.metadata.get("section_code") == "CL-11.1")
+    assert cl_4_2.page_start == 1
+    assert cl_11_1.page_start == 2
+    assert "[[PAGE:" not in cl_4_2.text
+    assert "Página 1 de 2" not in cl_4_2.text

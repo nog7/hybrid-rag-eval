@@ -1,4 +1,4 @@
-"""Grounded answer generators: deterministic local extractive LLM + cloud adapters."""
+"""Geradores de resposta com citação obrigatória: modo local determinístico + provedores cloud."""
 
 from __future__ import annotations
 
@@ -10,25 +10,45 @@ import httpx
 
 from hybrid_rag_eval.config import Settings
 from hybrid_rag_eval.models import RetrievedChunk
-from hybrid_rag_eval.providers.embeddings import _STOPWORDS, _WORD_TO_CONCEPTS, _stem
+from hybrid_rag_eval.text_utils import (
+    INLINE_CODE_RE,
+    STOPWORDS,
+    TOKEN_RE,
+    WORD_TO_CONCEPTS,
+    stem_word,
+    strip_accents,
+)
 
 ABSTENTION_RESPONSE = (
-    "INSUFFICIENT_EVIDENCE: The retrieved documents do not contain enough verified "
-    "information to answer this question."
+    "EVIDENCIA_INSUFICIENTE: Os documentos recuperados não contêm informações verificadas "
+    "suficientes para responder a esta pergunta."
 )
 
 GROUNDED_SYSTEM_PROMPT = (
-    "You are a precision enterprise QA assistant. Answer the user's question using ONLY "
-    "the retrieved context blocks below. Every factual sentence MUST end with one or more "
-    "exact bracketed citations matching a provided chunk_id, e.g. [doc_id::sec::001]. "
-    "Never invent chunk IDs, numbers, dates, or clauses not explicitly stated in the context. "
-    "If the retrieved context does not answer the question, reply with exactly: "
-    f'"{ABSTENTION_RESPONSE}"'
+    "Você é um assistente corporativo de precisão. Responda à pergunta usando EXCLUSIVAMENTE "
+    "os trechos de contexto recuperados abaixo. TODA frase factual deve terminar com uma ou mais "
+    "citações exatas entre colchetes correspondendo a um chunk_id fornecido, ex.: "
+    "[contrato_msa_2026::sec::001]. Nunca invente IDs de chunks, números, datas ou cláusulas "
+    "que não estejam explicitamente nos trechos. Se o contexto não responder à pergunta, responda "
+    f'exatamente: "{ABSTENTION_RESPONSE}"'
 )
 
-_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
-_CODE_RE = re.compile(r"\b[A-Z]{2,5}-[A-Z0-9.]+\b")
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])")
+_GENERIC_BRAND_TOKENS = frozenset(
+    {
+        "vertice",
+        "cloud",
+        "sistemas",
+        "ltda",
+        "northstar",
+        "empresa",
+        "plataforma",
+        "plano",
+        "tier",
+        "company",
+        "platform",
+    }
+)
 
 
 class LLMProvider(Protocol):
@@ -45,12 +65,13 @@ def format_context_prompt(question: str, contexts: Sequence[RetrievedChunk]) -> 
     """Format retrieved chunks into a deterministic numbered prompt block."""
     blocks = []
     for rc in contexts:
+        page_info = f" | page={rc.chunk.page_start}" if rc.chunk.page_start else ""
         blocks.append(
-            f"[{rc.chunk.chunk_id}] (doc={rc.chunk.doc_id} | section={rc.chunk.section_path})\n"
-            f"{rc.chunk.text}"
+            f"[{rc.chunk.chunk_id}] (doc={rc.chunk.doc_id} | "
+            f"section={rc.chunk.section_path}{page_info})\n{rc.chunk.text}"
         )
     joined = "\n\n".join(blocks)
-    return f"Context:\n{joined}\n\nQuestion: {question}\n\nGrounded Answer:"
+    return f"Contexto:\n{joined}\n\nPergunta: {question}\n\nResposta Fundamentada:"
 
 
 class LocalExtractiveLLM:
@@ -68,24 +89,26 @@ class LocalExtractiveLLM:
         if not contexts:
             return ABSTENTION_RESPONSE
 
-        q_codes = {c.upper() for c in _CODE_RE.findall(question)}
+        q_codes = {c.upper() for c in INLINE_CODE_RE.findall(question)}
         q_tokens = _content_tokens(question)
         q_concepts = _extract_concepts(q_tokens)
 
-        # If the user asked about an explicit code (e.g. CL-99.8 or ERR-9999) that does not
-        # exist anywhere in the retrieved chunks, abstain rather than guessing.
         if q_codes:
             corpus_codes = {
-                c.upper() for rc in contexts for c in _CODE_RE.findall(rc.chunk.text)
+                c.upper() for rc in contexts for c in INLINE_CODE_RE.findall(rc.chunk.text)
             }
             if not (q_codes & corpus_codes):
                 return ABSTENTION_RESPONSE
 
-        # Tuple: (selection_score, evidence_score, sentence, chunk_id)
         scored_sentences: list[tuple[float, float, str, str]] = []
         for rank_idx, rc in enumerate(contexts[:4]):
             rank_bonus = 0.05 / (rank_idx + 1)
-            chunk_codes = {c.upper() for c in _CODE_RE.findall(rc.chunk.text)}
+            sec_code = rc.chunk.metadata.get("section_code")
+            if isinstance(sec_code, str) and sec_code:
+                chunk_codes = {sec_code.upper()}
+            else:
+                first_line = rc.chunk.text.splitlines()[0] if rc.chunk.text else ""
+                chunk_codes = {c.upper() for c in INLINE_CODE_RE.findall(first_line)}
             chunk_code_overlap = (len(q_codes & chunk_codes) / len(q_codes)) if q_codes else 0.0
             for raw_sentence in _split_chunk_sentences(rc.chunk.text):
                 evidence_score = _score_sentence(
@@ -294,34 +317,38 @@ def build_llm_provider(settings: Settings) -> LLMProvider:
     raise ValueError(f"Unknown LLM provider: {settings.llm_provider}")
 
 
-_GENERIC_BRAND_TOKENS = frozenset({"northstar", "northstar's", "tier", "company", "platform"})
-
-
 def _content_tokens(text: str) -> set[str]:
     tokens = set()
-    for tok in _TOKEN_RE.findall(text):
-        lower = tok.lower()
-        if lower in _STOPWORDS or lower in _GENERIC_BRAND_TOKENS or len(lower) < 2:
+    for tok in TOKEN_RE.findall(text):
+        folded = strip_accents(tok.lower())
+        if folded in STOPWORDS or folded in _GENERIC_BRAND_TOKENS or len(folded) < 2:
             continue
-        tokens.add(lower)
-        tokens.add(_stem(lower))
+        tokens.add(folded)
+        tokens.add(stem_word(folded))
     return tokens
 
 
 def _extract_concepts(tokens: set[str]) -> set[str]:
     concepts: set[str] = set()
     for tok in tokens:
-        for concept in _WORD_TO_CONCEPTS.get(tok, ()):
+        for concept in WORD_TO_CONCEPTS.get(tok, ()):
             concepts.add(concept)
     return concepts
 
 
 def _split_chunk_sentences(text: str) -> list[str]:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    # Skip standalone section header line if body lines follow.
-    body = " ".join(lines[1:]) if len(lines) > 1 and not lines[0].endswith(".") else " ".join(lines)
-    raw_sentences = _SENTENCE_SPLIT_RE.split(body)
-    return [s.strip() for s in raw_sentences if len(s.strip()) >= 20]
+    body_lines = lines[1:] if len(lines) > 1 and not lines[0].endswith(".") else lines
+    sentences: list[str] = []
+    for line in body_lines:
+        # Prefer full prose sentences over isolated short table cell fragments.
+        if not line.endswith((".", "!", "?")) and len(line) < 55:
+            continue
+        for part in _SENTENCE_SPLIT_RE.split(line):
+            cleaned = part.strip()
+            if len(cleaned) >= 24:
+                sentences.append(cleaned)
+    return sentences
 
 
 def _score_sentence(
@@ -332,14 +359,13 @@ def _score_sentence(
     *,
     chunk_code_overlap: float = 0.0,
 ) -> float:
-    s_codes = {c.upper() for c in _CODE_RE.findall(sentence)}
+    s_codes = {c.upper() for c in INLINE_CODE_RE.findall(sentence)}
     s_tokens = _content_tokens(sentence)
     s_concepts = _extract_concepts(s_tokens)
 
     code_score = 0.0
     if q_codes:
         direct_code = len(q_codes & s_codes) / len(q_codes)
-        # Sibling sentences inside the matching clause chunk inherit partial clause context.
         code_score = max(direct_code, 0.72 * chunk_code_overlap)
 
     lexical_score = 0.0
@@ -353,7 +379,6 @@ def _score_sentence(
     if q_codes:
         return 0.50 * code_score + 0.30 * lexical_score + 0.20 * concept_score
 
-    # Require substantive concept or lexical grounding (not a single accidental word hit).
     shared_concepts = q_concepts & s_concepts
     shared_tokens = q_tokens & s_tokens
     if not shared_tokens and len(shared_concepts) < 1:
